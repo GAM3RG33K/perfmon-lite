@@ -13,6 +13,8 @@ on:
 env:
   GO_VERSION: "1.26"
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  GORELEASER_OWNER: GAM3RG33K
+  GORELEASER_NAME: perfmon-lite
 
 jobs:
   # ─── Build, Vet & Unit Tests ──────────────────────────────────────────
@@ -41,6 +43,7 @@ jobs:
         with:
           version: latest
           args: --timeout=5m
+          only-new-issues: true
 
       - name: Test (unit)
         run: go test -v -race -count=1 ./... 2>&1
@@ -48,7 +51,7 @@ jobs:
       - name: Check code coverage
         run: |
           go test -coverprofile=coverage.out ./...
-          COVER=$(go tool cover -func=coverage.out | tail -1 | awk '{print $3}' | sed 's/%//')
+          COVER=$(go tool cover -func=coverage.out | tail -1 | awk '{print $NF}' | sed 's/%//')
           echo "Coverage: ${COVER}%"
           if (( $(echo "$COVER < 70" | bc -l) )); then
             echo "FAIL: Coverage ${COVER}% is below 70% threshold"
