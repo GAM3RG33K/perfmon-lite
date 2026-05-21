@@ -123,8 +123,12 @@ func (t *Telemetry) loadOrGenerateID() string {
 	}
 
 	id := generateID()
-	os.MkdirAll(dir, 0700)
-	os.WriteFile(path, []byte(id), 0600)
+	if err := os.MkdirAll(dir, 0700); err != nil {
+		return id
+	}
+	if err := os.WriteFile(path, []byte(id), 0600); err != nil {
+		return id
+	}
 	return id
 }
 
@@ -149,14 +153,20 @@ func (t *Telemetry) recordHeartbeat() {
 	defer t.mu.Unlock()
 
 	dir := filepath.Join(t.homeDir, telemetryDir)
-	os.MkdirAll(dir, 0700)
+	if err := os.MkdirAll(dir, 0700); err != nil {
+		return
+	}
 	path := filepath.Join(dir, heartbeatFile)
 	now, _ := time.Now().MarshalText()
-	os.WriteFile(path, now, 0600)
+	if err := os.WriteFile(path, now, 0600); err != nil {
+		return
+	}
 }
 
 func generateID() string {
 	b := make([]byte, 16)
-	rand.Read(b)
+	if _, err := rand.Read(b); err != nil {
+		return ""
+	}
 	return hex.EncodeToString(b)
 }
