@@ -179,11 +179,11 @@ See the full [Usage Guide](USAGE.md) for detailed documentation.
 | Document | Description |
 |----------|-------------|
 | [Usage Guide](USAGE.md) | Complete install, usage, and configuration reference |
-| [Architecture](docs/architecture.md) | System topology, module breakdown, data flow |
-| [CLI Reference](docs/cli-reference.md) | Full flag reference, commands, exit codes |
-| [Development Plan](docs/plan.md) | Phased implementation plan with task tracking |
-| [Checklist](docs/checklist.md) | Detailed progress checklist across all phases |
-| [Gap Analysis](docs/GAP_TO_FILL.md) | Known issues and pending improvements |
+| [Architecture](docs/ARCHITECTURE.md) | System topology, module breakdown, data flow |
+| [CLI Reference](docs/CLI-REFERENCE.md) | Full flag reference, commands, exit codes |
+| [Development Plan](docs/PLAN.md) | Phased implementation plan with task tracking |
+| [Checklist](docs/CHECKLIST.md) | Detailed progress checklist across all phases |
+| [Public Beta Plan](docs/plans/PUBLIC-BETA-RELEASE.md) | Release channels, telemetry, contribution infrastructure |
 | [PRD](PRD.md) | Full product requirements document |
 
 ---

@@ -209,9 +209,9 @@
 
 - Updated README with `perfmon-tool` binary name, new TUI mockup, download table
 - Updated CLI reference with all flag changes, exit codes, environment variables
-- Created `docs/domain-setup.md` for Cloudflare configuration
+- Created `docs/DOMAIN-SETUP.md` for Cloudflare configuration
 - Created `docs/AI_CONVERSATION_SUMMARY.md` (this file)
-- Updated `docs/architecture.md` with current binary size and CPU overhead
+- Updated `docs/ARCHITECTURE.md` with current binary size and CPU overhead
 - Version tracking: v0.0.1 (beta) → v0.0.2 → v0.0.3 → v0.0.4 → v0.0.5 → v0.0.6 → v0.0.7
 - All doc references synced across README, CLI reference, USAGE.md, and landing page
 
