@@ -48,6 +48,7 @@ func main() {
 	exportFlag := flag.String("export", "", "Export format: json, md, html")
 	outputFlag := flag.String("output", envStr("PERFMON_EXPORT_DIR", "./perfmon_export"), "Output path for export file (without extension)")
 	verboseFlag := flag.Bool("verbose", false, "Enable verbose logging")
+	crashFlag := flag.Bool("crash", false, "Collect crash logs and tombstones (non-blocking, separate log section)")
 	showVersion := flag.Bool("version", false, "Show version information")
 	showHelp := flag.Bool("help", false, "Show help message")
 
@@ -234,6 +235,22 @@ func main() {
 	model.AppPID = initialPID
 	model.AppID = *appIDFlag
 	model.Verbose = *verboseFlag
+	model.CrashLogs = *crashFlag
+	model.PlatformType = targetPlatform
+
+	if len(discoveredDevices) > 0 {
+		model.DeviceID = discoveredDevices[0].ID
+		model.IsPhysical = discoveredDevices[0].IsPhysical
+	}
+	if targetPlatform == engine.PlatformAndroid {
+		if adbPath, err := android.FindAdbPath(); err == nil {
+			model.AdbPath = adbPath
+		}
+	} else if targetPlatform == engine.PlatformIOS {
+		if xcrunPath, err := iosPkg.FindXcrunPath(); err == nil {
+			model.XcrunPath = xcrunPath
+		}
+	}
 
 	if initialPID > 0 {
 		appName := resolvedAppName(discoveredProcesses, initialPID)

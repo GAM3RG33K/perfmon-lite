@@ -54,6 +54,15 @@ type Model struct {
 	AppPID   int32
 	AppID    string // target app identifier from --id flag (for display when not running)
 	Verbose  bool
+	CrashLogs bool
+	appFramework engine.AppFramework
+
+	// Framework detection context (set by main.go)
+	PlatformType engine.Platform
+	DeviceID     string
+	AdbPath      string
+	XcrunPath    string
+	IsPhysical   bool
 }
 
 func NewModel(eng *engine.Engine, mock bool, platform engine.Platform) *Model {
@@ -80,10 +89,14 @@ func (m *Model) Init() tea.Cmd {
 		m.processPickerIdx = 0
 		m.processScrollOffset = 0
 	}
-	return tea.Batch(
+	cmds := []tea.Cmd{
 		m.Engine.Start(),
-		logCaptureCmd(m.Engine),
-	)
+		logCaptureCmd(m),
+	}
+	if m.CrashLogs {
+		cmds = append(cmds, crashLogCheckCmd(m))
+	}
+	return tea.Batch(cmds...)
 }
 
 type ClearStatusMsg struct{}
@@ -92,22 +105,79 @@ type LogCaptureMsg struct {
 	Lines []string
 }
 
-func logCaptureCmd(eng *engine.Engine) tea.Cmd {
+type CrashLogMsg struct {
+	Lines []string
+}
+
+type FrameworkMsg struct {
+	Framework engine.AppFramework
+}
+
+func logCaptureCmd(m *Model) tea.Cmd {
 	return tea.Tick(2*time.Second, func(t time.Time) tea.Msg {
-		if eng == nil || eng.Provider == nil {
+		if m == nil || m.Engine == nil || m.Engine.Provider == nil {
 			return nil
 		}
-		lc, ok := eng.Provider.(engine.LogCapturer)
+		lc, ok := m.Engine.Provider.(engine.LogCapturer)
 		if !ok {
 			return nil
 		}
-		pid := eng.PID
-		lines, err := lc.CaptureLogs(pid)
+		pid := m.Engine.PID
+		if pid <= 0 {
+			return nil
+		}
+		lines, err := lc.CaptureLogs(pid, m.appFramework)
 		if err != nil || len(lines) == 0 {
 			return nil
 		}
 		return LogCaptureMsg{Lines: lines}
 	})
+}
+
+func crashLogCheckCmd(m *Model) tea.Cmd {
+	return tea.Tick(30*time.Second, func(t time.Time) tea.Msg {
+		if m == nil || !m.CrashLogs || m.Engine == nil || m.Engine.Provider == nil {
+			return nil
+		}
+		lc, ok := m.Engine.Provider.(engine.LogCapturer)
+		if !ok {
+			return nil
+		}
+		pid := m.Engine.PID
+		if pid <= 0 || m.AppID == "" {
+			return nil
+		}
+		lines, err := lc.CaptureCrashLogs(pid, m.AppID, m.appFramework)
+		if err != nil || len(lines) == 0 {
+			return nil
+		}
+		return CrashLogMsg{Lines: lines}
+	})
+}
+
+func detectFrameworkCmd(m *Model) tea.Cmd {
+	return func() tea.Msg {
+		if m == nil || m.AppID == "" {
+			return nil
+		}
+		var fw engine.AppFramework
+		switch m.PlatformType {
+		case engine.PlatformAndroid:
+			if m.AdbPath != "" && m.DeviceID != "" {
+				fw = engine.DetectFrameworkAndroid(m.AdbPath, m.DeviceID, m.AppID)
+			}
+		case engine.PlatformIOS:
+			if m.XcrunPath != "" && m.DeviceID != "" {
+				fw = engine.DetectFrameworkIOS(m.XcrunPath, m.DeviceID, m.AppID, m.IsPhysical)
+			}
+		case engine.PlatformMock:
+			fw = engine.FrameworkFlutter
+		}
+		if fw == "" {
+			fw = engine.FrameworkUnknown
+		}
+		return FrameworkMsg{Framework: fw}
+	}
 }
 
 func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
@@ -135,7 +205,17 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		for _, line := range msg.Lines {
 			m.Logs.AddEntry("APP", line)
 		}
-		return m, logCaptureCmd(m.Engine)
+		return m, logCaptureCmd(m)
+
+	case CrashLogMsg:
+		for _, line := range msg.Lines {
+			m.Logs.AddEntry("CRASH", line)
+		}
+		return m, crashLogCheckCmd(m)
+
+	case FrameworkMsg:
+		m.appFramework = msg.Framework
+		return m, nil
 
 	case ClearStatusMsg:
 		m.statusMsg = ""
@@ -288,7 +368,11 @@ func (m *Model) handleProcessPickerKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 		m.Engine.SetTarget(selected.PID)
 		m.Logs.AddEntry("INFO", fmt.Sprintf("Process selected: %s (PID %d)", selected.PackageName, selected.PID))
 		m.setStatus(fmt.Sprintf("Monitoring %s", selected.PackageName))
-		return m, nil
+		return m, tea.Batch(
+			detectFrameworkCmd(m),
+			logCaptureCmd(m),
+			crashLogCheckCmd(m),
+		)
 	case "q", "ctrl+c":
 		m.Quitting = true
 		m.Logs.AddEntry("INFO", "Shutting down...")
@@ -565,7 +649,8 @@ func (m *Model) renderMainView() string {
 	devices := m.TargetSelector.Devices
 	app := m.selectedProcess()
 	if len(devices) > 0 && app != nil {
-		info := fmt.Sprintf(" Target: %s  │  App: %s %s", devices[0].Name, app.PackageName, styles.BuildBadge(app.BuildType))
+		fwBadge := styles.FrameworkBadge(m.appFramework)
+		info := fmt.Sprintf(" Target: %s  │  App: %s %s %s", devices[0].Name, app.PackageName, styles.BuildBadge(app.BuildType), fwBadge)
 		b.WriteString(styles.LabelStyle.Render(info))
 		b.WriteString("\n")
 	}

@@ -20,6 +20,17 @@ const (
 	BuildUnknown BuildType = "unknown"
 )
 
+type AppFramework string
+
+const (
+	FrameworkNative      AppFramework = "native"
+	FrameworkFlutter     AppFramework = "flutter"
+	FrameworkReactNative AppFramework = "react-native"
+	FrameworkUnity       AppFramework = "unity"
+	FrameworkXamarin     AppFramework = "xamarin"
+	FrameworkUnknown     AppFramework = "unknown"
+)
+
 // Device represents a connected mobile device or emulator/simulator.
 type Device struct {
 	ID       string   `json:"id"`
@@ -35,6 +46,7 @@ type AppProcess struct {
 	Name      string    `json:"name"`
 	PackageName string  `json:"package_name"`
 	BuildType BuildType `json:"build_type"`
+	Framework AppFramework `json:"framework"`
 }
 
 // TelemetrySnapshot contains a single sample of performance metrics.

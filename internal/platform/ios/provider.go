@@ -3,7 +3,6 @@ package ios
 import (
 	"fmt"
 	"os/exec"
-	"strconv"
 	"strings"
 	"sync"
 
@@ -87,8 +86,9 @@ func (p *iOSProvider) Close() error {
 
 // ─── Log capture (simulator log stream) ────────────────────────────────────
 
-// CaptureLogs fetches recent log entries from the iOS simulator for the given bundle.
-func (p *iOSProvider) CaptureLogs(pid int32) ([]string, error) {
+// CaptureLogs fetches recent log entries from the iOS device/simulator,
+// filtered by the app's detected framework.
+func (p *iOSProvider) CaptureLogs(pid int32, framework engine.AppFramework) ([]string, error) {
 	p.mu.Lock()
 	deviceID := p.DeviceID
 	p.mu.Unlock()
@@ -97,34 +97,106 @@ func (p *iOSProvider) CaptureLogs(pid int32) ([]string, error) {
 		return nil, fmt.Errorf("no device ID set")
 	}
 
-	// Get the device info to check if it's a simulator
 	device, err := p.getDevice(deviceID)
 	if err != nil {
 		return nil, fmt.Errorf("device lookup: %w", err)
 	}
+
+	predicate := buildIOSLogPredicate(pid, framework)
+
+	var out string
 	if device.IsPhysical {
-		return nil, fmt.Errorf("log capture not supported on physical iOS devices")
+		out, err = p.xcrunExec("devicectl", "device", "info", "logs",
+			"--device", deviceID, "--last", "2m", "--filter", predicate)
+	} else {
+		out, err = p.simctlSpawn(deviceID, "log", "stream",
+			"--last", "2m", "--style", "compact", "--predicate", predicate)
 	}
-
-	// Use log stream --last to get recent logs, then grep for the PID
-	out, err := p.simctlSpawn(deviceID, "log", "stream", "--last", "2m", "--style", "compact")
 	if err != nil {
-		return nil, fmt.Errorf("log stream: %w", err)
+		return nil, fmt.Errorf("log capture: %w", err)
 	}
 
-	// Filter for lines containing our PID
 	lines := strings.Split(out, "\n")
-	var filtered []string
-	pidStr := strconv.FormatInt(int64(pid), 10)
-	for _, line := range lines {
-		if strings.Contains(line, pidStr) {
-			filtered = append(filtered, line)
+	if len(lines) > 50 {
+		lines = lines[len(lines)-50:]
+	}
+	return lines, nil
+}
+
+// buildIOSLogPredicate builds a framework-aware log predicate for iOS.
+func buildIOSLogPredicate(pid int32, framework engine.AppFramework) string {
+	base := fmt.Sprintf("processID == %d", pid)
+	switch framework {
+	case engine.FrameworkFlutter:
+		return base + ` AND (message CONTAINS[c] "flutter" OR message CONTAINS[c] "Dart")`
+	case engine.FrameworkReactNative:
+		return base + ` AND (message CONTAINS[c] "ReactNative" OR message CONTAINS[c] "Hermes" OR message CONTAINS[c] "JavaScript")`
+	case engine.FrameworkUnity:
+		return base + ` AND message CONTAINS[c] "Unity"`
+	default:
+		return base
+	}
+}
+
+// CaptureCrashLogs fetches recent crash-related logs for the target app.
+func (p *iOSProvider) CaptureCrashLogs(pid int32, packageName string, framework engine.AppFramework) ([]string, error) {
+	p.mu.Lock()
+	deviceID := p.DeviceID
+	p.mu.Unlock()
+
+	if deviceID == "" {
+		return nil, fmt.Errorf("no device ID set")
+	}
+
+	device, err := p.getDevice(deviceID)
+	if err != nil {
+		return nil, fmt.Errorf("device lookup: %w", err)
+	}
+
+	var allLines []string
+
+	// Fault-level logs for the target process
+	faultPredicate := fmt.Sprintf("processID == %d AND eventType == fault", pid)
+	var out string
+	if device.IsPhysical {
+		out, err = p.xcrunExec("devicectl", "device", "info", "logs",
+			"--device", deviceID, "--last", "2m", "--filter", faultPredicate)
+	} else {
+		out, err = p.simctlSpawn(deviceID, "log", "show",
+			"--last", "2m", "--style", "compact", "--predicate", faultPredicate)
+	}
+	if err == nil && out != "" {
+		allLines = append(allLines, strings.Split(strings.TrimSpace(out), "\n")...)
+	}
+
+	// Framework-specific crash filters
+	var fwPredicate string
+	switch framework {
+	case engine.FrameworkFlutter:
+		fwPredicate = fmt.Sprintf(`processID == %d AND (message CONTAINS[c] "flutter" OR message CONTAINS[c] "Dart") AND messageType == fault`, pid)
+	case engine.FrameworkReactNative:
+		fwPredicate = fmt.Sprintf(`processID == %d AND (message CONTAINS[c] "ReactNative" OR message CONTAINS[c] "Hermes") AND messageType == fault`, pid)
+	case engine.FrameworkUnity:
+		fwPredicate = fmt.Sprintf(`processID == %d AND message CONTAINS[c] "Unity" AND messageType == fault`, pid)
+	}
+	if fwPredicate != "" {
+		var fwOut string
+		if device.IsPhysical {
+			fwOut, err = p.xcrunExec("devicectl", "device", "info", "logs",
+				"--device", deviceID, "--last", "2m", "--filter", fwPredicate)
+		} else {
+			fwOut, err = p.simctlSpawn(deviceID, "log", "show",
+				"--last", "2m", "--style", "compact", "--predicate", fwPredicate)
+		}
+		if err == nil && fwOut != "" {
+			allLines = append(allLines, strings.Split(strings.TrimSpace(fwOut), "\n")...)
 		}
 	}
-	if len(filtered) > 20 {
-		filtered = filtered[len(filtered)-20:]
+
+	if len(allLines) == 0 {
+		return nil, nil
 	}
-	return filtered, nil
+	return allLines, nil
 }
 
 // ─── Interface compliance checks ────────────────────────────────────────────

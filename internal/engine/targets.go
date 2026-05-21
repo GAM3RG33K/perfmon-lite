@@ -27,8 +27,13 @@ type TelemetryProvider interface {
 // LogCapturer is implemented by platform providers that can capture
 // app-specific console/logcat logs during profiling.
 type LogCapturer interface {
-	// CaptureLogs fetches new log entries for the given PID since the last call.
-	CaptureLogs(pid int32) ([]string, error)
+	// CaptureLogs fetches new log entries for the given PID since the last call,
+	// filtered by the app's detected framework.
+	CaptureLogs(pid int32, framework AppFramework) ([]string, error)
+
+	// CaptureCrashLogs fetches recent crash-related logs for the target app.
+	// Returns crash entries filtered by PID/package and framework-specific crash tags.
+	CaptureCrashLogs(pid int32, packageName string, framework AppFramework) ([]string, error)
 }
 
 // PlatformProvider combines all platform-specific interfaces.

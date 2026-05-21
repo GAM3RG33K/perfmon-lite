@@ -310,9 +310,9 @@ func (e *AdbError) Unwrap() error {
 
 // ─── Log capture (logcat) ─────────────────────────────────────────────────
 
-// CaptureLogs fetches recent logcat entries for the current device.
-// Returns new log lines since the last call (tracked by logcatCursor).
-func (p *ADBProvider) CaptureLogs(pid int32) ([]string, error) {
+// CaptureLogs fetches recent logcat entries for the current device,
+// filtered by the app's detected framework.
+func (p *ADBProvider) CaptureLogs(pid int32, framework engine.AppFramework) ([]string, error) {
 	p.mu.Lock()
 	deviceID := p.DeviceID
 	p.mu.Unlock()
@@ -321,8 +321,7 @@ func (p *ADBProvider) CaptureLogs(pid int32) ([]string, error) {
 		return nil, fmt.Errorf("no device ID set")
 	}
 
-	// Capture last 10 lines of logcat for this PID, clear buffer after
-	cmd := fmt.Sprintf("logcat -d --pid=%d -t 10 2>/dev/null", pid)
+	cmd := buildLogcatCommand(pid, framework)
 
 	var rawOutput string
 	var err error
@@ -344,6 +343,80 @@ func (p *ADBProvider) CaptureLogs(pid int32) ([]string, error) {
 	}
 
 	return lines, nil
+}
+
+// buildLogcatCommand builds a framework-aware logcat command.
+func buildLogcatCommand(pid int32, framework engine.AppFramework) string {
+	base := fmt.Sprintf("logcat -d --pid=%d -t 50 -v threadtime 2>/dev/null", pid)
+	switch framework {
+	case engine.FrameworkFlutter:
+		return base + ` | grep -iE "flutter|Dart|FlutterEngine"`
+	case engine.FrameworkReactNative:
+		return base + ` | grep -iE "ReactNativeJS|ReactNative|Hermes|JavaScript"`
+	case engine.FrameworkUnity:
+		return fmt.Sprintf("logcat -d -s Unity -t 50 -v threadtime 2>/dev/null; logcat -d --pid=%d -t 50 -v threadtime 2>/dev/null | grep -iE 'Unity|libil2cpp'", pid)
+	default:
+		return base
+	}
+}
+
+// CaptureCrashLogs fetches recent crash-related logs for the target app.
+func (p *ADBProvider) CaptureCrashLogs(pid int32, packageName string, framework engine.AppFramework) ([]string, error) {
+	p.mu.Lock()
+	deviceID := p.DeviceID
+	p.mu.Unlock()
+
+	if deviceID == "" {
+		return nil, fmt.Errorf("no device ID set")
+	}
+
+	var allLines []string
+
+	// FATAL crashes from logcat
+	fatalCmd := fmt.Sprintf(`logcat -d -t 20 -v threadtime 2>/dev/null | grep -iE "FATAL|AndroidRuntime.*Exception|backtrace" | grep -i "%d"`, pid)
+	if out, err := p.adbExec("-s", deviceID, "shell", fatalCmd); err == nil && out != "" {
+		allLines = append(allLines, strings.Split(strings.TrimSpace(out), "\n")...)
+	}
+
+	// Crash buffer
+	crashBufCmd := fmt.Sprintf(`logcat -d -b crash -t 20 -v threadtime 2>/dev/null | grep -i "%d"`, pid)
+	if out, err := p.adbExec("-s", deviceID, "shell", crashBufCmd); err == nil && out != "" {
+		allLines = append(allLines, strings.Split(strings.TrimSpace(out), "\n")...)
+	}
+
+	// Framework-specific crash tags
+	switch framework {
+	case engine.FrameworkFlutter:
+		cmd := fmt.Sprintf(`logcat -d -t 20 -v threadtime 2>/dev/null | grep -iE "flutter.*crash|Dart.*Error" | grep -i "%d"`, pid)
+		if out, err := p.adbExec("-s", deviceID, "shell", cmd); err == nil && out != "" {
+			allLines = append(allLines, strings.Split(strings.TrimSpace(out), "\n")...)
+		}
+	case engine.FrameworkReactNative:
+		cmd := fmt.Sprintf(`logcat -d -t 20 -v threadtime 2>/dev/null | grep -iE "ReactNativeJS.*Error|Hermes.*crash" | grep -i "%d"`, pid)
+		if out, err := p.adbExec("-s", deviceID, "shell", cmd); err == nil && out != "" {
+			allLines = append(allLines, strings.Split(strings.TrimSpace(out), "\n")...)
+		}
+	case engine.FrameworkUnity:
+		cmd := fmt.Sprintf(`logcat -d -t 20 -v threadtime 2>/dev/null | grep -iE "Unity.*Exception|libil2cpp.*crash" | grep -i "%d"`, pid)
+		if out, err := p.adbExec("-s", deviceID, "shell", cmd); err == nil && out != "" {
+			allLines = append(allLines, strings.Split(strings.TrimSpace(out), "\n")...)
+		}
+	}
+
+	// ANR traces (filter by package)
+	anrCmd := fmt.Sprintf(`cat /data/anr/traces.txt 2>/dev/null | grep -A 20 "%s"`, packageName)
+	if out, err := p.adbExec("-s", deviceID, "shell", anrCmd); err == nil && out != "" {
+		anrLines := strings.Split(strings.TrimSpace(out), "\n")
+		if len(anrLines) > 30 {
+			anrLines = anrLines[:30]
+		}
+		allLines = append(allLines, anrLines...)
+	}
+
+	if len(allLines) == 0 {
+		return nil, nil
+	}
+	return allLines, nil
 }
 
 // ─── Interface compliance checks ──────────────────────────────────────────

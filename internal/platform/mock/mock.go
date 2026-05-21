@@ -1,6 +1,7 @@
 package mock
 
 import (
+	"fmt"
 	"math"
 	"math/rand"
 
@@ -98,5 +99,23 @@ func MockProcess() engine.AppProcess {
 		Name:        "com.example.app",
 		PackageName: "com.example.app",
 		BuildType:   engine.BuildDebug,
+		Framework:   engine.FrameworkFlutter,
 	}
+}
+
+// CaptureLogs returns mock log entries for the given PID.
+func (p *Provider) CaptureLogs(pid int32, framework engine.AppFramework) ([]string, error) {
+	return []string{
+		"[INFO] Mock log entry — framework: " + string(framework),
+		"[DEBUG] Simulated app lifecycle event",
+		"[WARN] Memory pressure detected (simulated)",
+	}, nil
+}
+
+// CaptureCrashLogs returns mock crash log entries.
+func (p *Provider) CaptureCrashLogs(pid int32, packageName string, framework engine.AppFramework) ([]string, error) {
+	return []string{
+		"[CRASH] Simulated crash report — PID " + fmt.Sprintf("%d", pid) + " — framework: " + string(framework),
+		"[FATAL] Mock stack trace: main.go:42 +0x1a",
+	}, nil
 }

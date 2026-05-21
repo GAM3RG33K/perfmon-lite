@@ -63,3 +63,32 @@ func PlatformBadge(platform engine.Platform) string {
 		SetString(string(platform)).
 		String()
 }
+
+// FrameworkBadge returns a styled badge for the app framework.
+func FrameworkBadge(fw engine.AppFramework) string {
+	if fw == "" || fw == engine.FrameworkUnknown || fw == engine.FrameworkNative {
+		return ""
+	}
+
+	var bg lipgloss.Color
+	switch fw {
+	case engine.FrameworkFlutter:
+		bg = lipgloss.Color("#42A5F5")
+	case engine.FrameworkReactNative:
+		bg = lipgloss.Color("#61DAFB")
+	case engine.FrameworkUnity:
+		bg = lipgloss.Color("#808080")
+	case engine.FrameworkXamarin:
+		bg = lipgloss.Color("#9B4DCA")
+	default:
+		return ""
+	}
+
+	return lipgloss.NewStyle().
+		Background(bg).
+		Foreground(lipgloss.Color("#000000")).
+		Bold(true).
+		Padding(0, 1).
+		SetString(string(fw)).
+		String()
+}
