@@ -38,12 +38,8 @@ jobs:
       - name: Vet
         run: go vet ./...
 
-      - name: Lint
-        uses: golangci/golangci-lint-action@v6
-        with:
-          version: latest
-          args: --timeout=5m
-          only-new-issues: true
+      - name: Lint (go vet)
+        run: go vet ./...
 
       - name: Test (unit)
         run: go test -v -race -count=1 ./... 2>&1

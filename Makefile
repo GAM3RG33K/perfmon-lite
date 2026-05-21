@@ -95,8 +95,8 @@ test-adb: ## Run ADB integration tests (requires real device/emulator)
 	@echo "=== ADB Integration Tests ==="
 	go test -tags=adb_test -v -race -count=1 ./internal/platform/android/
 
-lint: ## Run golangci-lint
-	golangci-lint run ./... 2>/dev/null || echo "golangci-lint not installed, running go vet instead" && go vet ./...
+lint: ## Run go vet (golangci-lint is not yet compatible with Go 1.26)
+	go vet ./...
 
 fmt: ## Format all Go code
 	go fmt ./...
