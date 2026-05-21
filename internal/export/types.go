@@ -3,6 +3,7 @@ package export
 import (
 	"time"
 
+	"github.com/GAM3RG33K/perfmon-lite/internal/config"
 	"github.com/GAM3RG33K/perfmon-lite/internal/engine"
 )
 
@@ -59,7 +60,7 @@ func BuildExportData(snapshots []engine.TelemetrySnapshot, opts Options) ExportD
 		logs = []string{}
 	}
 	return ExportData{
-		Schema: "https://perfmon.qzz.io/schemas/export-v1.json",
+		Schema: config.SchemaURL(),
 		Metadata: ExportMetadata{
 			GeneratedAt:    time.Now().UTC().Format(time.RFC3339),
 			PerfmonVersion: opts.Version,

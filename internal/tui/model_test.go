@@ -15,12 +15,12 @@ import (
 func testModel() *Model {
 	eng := engine.NewEngine(mock.NewProvider(42), 300, 0)
 	eng.SetTarget(9001)
-	return NewModel(eng, true, engine.PlatformMock)
+	return NewModel(eng, true, engine.PlatformMock, "1.0.0-dev")
 }
 
 func TestNewModel(t *testing.T) {
 	eng := engine.NewEngine(mock.NewProvider(42), 300, 0)
-	m := NewModel(eng, true, engine.PlatformMock)
+	m := NewModel(eng, true, engine.PlatformMock, "1.0.0-dev")
 
 	if m == nil {
 		t.Fatal("NewModel returned nil")

@@ -7,7 +7,7 @@ param(
   [string]$InstallDir = ""
 )
 
-$Repo = "GAM3RG33K/perfmon-lite"
+$Repo = if ($env:PERFMON_REPO) { $env:PERFMON_REPO } else { "GAM3RG33K/perfmon-lite" }
 $BinName = "perfmon-tool.exe"
 
 # ── Detect architecture ─────────────────────────────────────────────────

@@ -43,5 +43,6 @@ Write-Host "  ──────────────────────
 Write-Host "  Goodbye! Thanks for trying perfmon-tool."
 Write-Host ""
 Write-Host "  To reinstall:"
-Write-Host "    iwr https://get.perfmon.qzz.io/windows -useb | iex"
+$InstallUrl = if ($env:PERFMON_INSTALL_URL) { $env:PERFMON_INSTALL_URL } else { "https://get.perfmon.qzz.io" }
+Write-Host "    iwr ${InstallUrl}/windows -useb | iex"
 Write-Host "  ─────────────────────────────────────"

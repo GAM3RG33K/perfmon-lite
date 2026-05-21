@@ -3,7 +3,10 @@ name: CI
 on:
   push:
     branches: [main]
-    tags: ['v*']
+    tags:
+      - 'v*-dev*'
+      - 'v*-beta*'
+      - 'v*'
   pull_request:
     branches: [main]
 
@@ -33,8 +36,25 @@ jobs:
       - name: Vet
         run: go vet ./...
 
+      - name: Lint
+        uses: golangci/golangci-lint-action@v6
+        with:
+          version: latest
+          args: --timeout=5m
+
       - name: Test (unit)
         run: go test -v -race -count=1 ./... 2>&1
+
+      - name: Check code coverage
+        run: |
+          go test -coverprofile=coverage.out ./...
+          COVER=$(go tool cover -func=coverage.out | tail -1 | awk '{print $3}' | sed 's/%//')
+          echo "Coverage: ${COVER}%"
+          if (( $(echo "$COVER < 70" | bc -l) )); then
+            echo "FAIL: Coverage ${COVER}% is below 70% threshold"
+            exit 1
+          fi
+          echo "PASS: Coverage ${COVER}% meets 70% threshold"
 
       - name: Binary smoke test
         run: |

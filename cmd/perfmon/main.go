@@ -17,6 +17,7 @@ import (
 
 	tea "github.com/charmbracelet/bubbletea"
 
+	"github.com/GAM3RG33K/perfmon-lite/internal/config"
 	"github.com/GAM3RG33K/perfmon-lite/internal/engine"
 	"github.com/GAM3RG33K/perfmon-lite/internal/export"
 	"github.com/GAM3RG33K/perfmon-lite/internal/platform/android"
@@ -49,6 +50,7 @@ func main() {
 	outputFlag := flag.String("output", envStr("PERFMON_EXPORT_DIR", "./perfmon_export"), "Output path for export file (without extension)")
 	verboseFlag := flag.Bool("verbose", false, "Enable verbose logging")
 	crashFlag := flag.Bool("crash", false, "Collect crash logs and tombstones (non-blocking, separate log section)")
+	channelFlag := flag.String("channel", envStr("PERFMON_CHANNEL", config.DefaultChannel()), "Release channel: dev, beta, stable")
 	showVersion := flag.Bool("version", false, "Show version information")
 	showHelp := flag.Bool("help", false, "Show help message")
 
@@ -77,7 +79,7 @@ func main() {
 			runUninstall()
 			return
 		case "update":
-			runUpdate(*verboseFlag)
+			runUpdate(*verboseFlag, *channelFlag)
 			return
 		}
 	}
@@ -228,7 +230,7 @@ func main() {
 	// Interactive TUI Mode
 	// ══════════════════════════════════════════════════════════════════════
 
-	model := perfmonTui.NewModel(eng, *mockMode, targetPlatform)
+	model := perfmonTui.NewModel(eng, *mockMode, targetPlatform, version)
 
 	// Populate the TUI with discovered devices and processes
 	model.SetTargets(discoveredDevices, discoveredProcesses)
@@ -646,13 +648,13 @@ func runUninstall() {
 	fmt.Println("  Goodbye! Thanks for trying perfmon-tool.")
 	fmt.Println()
 	fmt.Println("  To reinstall:")
-	fmt.Println("    macOS/Linux: curl -sfL https://get.perfmon.qzz.io | bash")
-	fmt.Println("    Windows:     iwr https://get.perfmon.qzz.io/windows -useb | iex")
+	fmt.Printf("    macOS/Linux: curl -sfL %s | bash\n", config.InstallURL())
+	fmt.Printf("    Windows:     iwr %s/windows -useb | iex\n", config.InstallURL())
 	fmt.Println("  ─────────────────────────────────────")
 }
 
 // runUpdate checks for a newer release on GitHub and replaces the current binary.
-func runUpdate(verbose bool) {
+func runUpdate(verbose bool, channel string) {
 	binPath, err := os.Executable()
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error: cannot determine binary path: %v\n", err)
@@ -663,7 +665,15 @@ func runUpdate(verbose bool) {
 	fmt.Printf("  Current version: v%s\n", version)
 
 	fmt.Print("  Checking for updates...")
-	apiURL := "https://api.github.com/repos/GAM3RG33K/perfmon-lite/releases/latest"
+
+	var apiURL string
+	switch channel {
+	case "stable":
+		apiURL = config.GitHubAPIURL() + "/releases/latest"
+	default:
+		apiURL = config.GitHubAPIURL() + "/releases?per_page=1"
+	}
+
 	resp, err := http.Get(apiURL)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "\n  Error fetching latest release: %v\n", err)
@@ -676,15 +686,39 @@ func runUpdate(verbose bool) {
 		os.Exit(exitGeneralError)
 	}
 
-	var release struct {
-		TagName string `json:"tag_name"`
-	}
-	if err := json.NewDecoder(resp.Body).Decode(&release); err != nil {
-		fmt.Fprintf(os.Stderr, "\n  Error parsing release info: %v\n", err)
-		os.Exit(exitGeneralError)
+	var latestTag string
+
+	switch channel {
+	case "stable":
+		var release struct {
+			TagName string `json:"tag_name"`
+		}
+		if err := json.NewDecoder(resp.Body).Decode(&release); err != nil {
+			fmt.Fprintf(os.Stderr, "\n  Error parsing release info: %v\n", err)
+			os.Exit(exitGeneralError)
+		}
+		latestTag = release.TagName
+	default:
+		var releases []struct {
+			TagName string `json:"tag_name"`
+			Prerelease bool `json:"prerelease"`
+		}
+		if err := json.NewDecoder(resp.Body).Decode(&releases); err != nil || len(releases) == 0 {
+			fmt.Fprintf(os.Stderr, "\n  Error parsing release info: %v\n", err)
+			os.Exit(exitGeneralError)
+		}
+		latestTag = releases[0].TagName
+		if channel == "beta" {
+			// Skip dev prereleases
+			for _, r := range releases {
+				if !strings.Contains(r.TagName, "-dev") {
+					latestTag = r.TagName
+					break
+				}
+			}
+		}
 	}
 
-	latestTag := release.TagName
 	latestVer := strings.TrimPrefix(latestTag, "v")
 	fmt.Printf(" %s\n", latestTag)
 
@@ -709,7 +743,7 @@ func runUpdate(verbose bool) {
 		assetName = fmt.Sprintf("perfmon-tool-%s-linux-%s", latestVer, goarch)
 	}
 
-	url := fmt.Sprintf("https://github.com/GAM3RG33K/perfmon-lite/releases/download/%s/%s", latestTag, assetName)
+	url := config.DownloadURL(latestTag, assetName)
 	_ = verbose
 
 	fmt.Printf("  Downloading %s...\n", assetName)

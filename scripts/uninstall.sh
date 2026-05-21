@@ -28,5 +28,6 @@ echo "  ────────────────────────
 echo "  Goodbye! Thanks for trying perfmon-tool."
 echo ""
 echo "  To reinstall:"
-echo "    curl -sfL https://get.perfmon.qzz.io | bash"
+INSTALL_URL="${PERFMON_INSTALL_URL:-https://get.perfmon.qzz.io}"
+echo "    curl -sfL $INSTALL_URL | bash"
 echo "  ─────────────────────────────────────"

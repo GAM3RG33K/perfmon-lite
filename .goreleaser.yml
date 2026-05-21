@@ -83,9 +83,10 @@ signs: []
 
 release:
   github:
-    owner: GAM3RG33K
-    name: perfmon-lite
+    owner: "{{ .Env.GORELEASER_OWNER }}"
+    name: "{{ .Env.GORELEASER_NAME }}"
   replace_existing_artifacts: true
+  prerelease: auto
   header: |
     ## perfmon {{ .Version }}
 

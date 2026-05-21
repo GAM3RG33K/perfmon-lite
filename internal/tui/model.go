@@ -28,6 +28,8 @@ type Model struct {
 	Engine *engine.Engine
 	Mock   bool
 
+	Version string
+
 	ActiveTab int
 
 	Dashboard      *views.DashboardView
@@ -65,10 +67,11 @@ type Model struct {
 	IsPhysical   bool
 }
 
-func NewModel(eng *engine.Engine, mock bool, platform engine.Platform) *Model {
+func NewModel(eng *engine.Engine, mock bool, platform engine.Platform, version string) *Model {
 	return &Model{
 		Engine:         eng,
 		Mock:           mock,
+		Version:        version,
 		ActiveTab:      TabDashboard,
 		Dashboard:      views.NewDashboardView(),
 		TargetSelector: views.NewTargetSelectorView(),
@@ -443,7 +446,7 @@ func (m *Model) filteredProcesses() []engine.AppProcess {
 func (m *Model) renderProcessPicker() string {
 	var b strings.Builder
 
-	title := fmt.Sprintf(" perfmon v0.0.1 %s", styles.PlatformBadge(m.Platform))
+	title := fmt.Sprintf(" perfmon v%s %s", m.Version, styles.PlatformBadge(m.Platform))
 	b.WriteString(styles.TitleStyle.Render(title))
 	b.WriteString("\n")
 
@@ -641,7 +644,7 @@ func (m *Model) renderMainView() string {
 	var b strings.Builder
 
 	// Title
-	title := fmt.Sprintf(" perfmon v0.0.1 %s", styles.PlatformBadge(m.Platform))
+	title := fmt.Sprintf(" perfmon v%s %s", m.Version, styles.PlatformBadge(m.Platform))
 	b.WriteString(styles.TitleStyle.Render(title))
 	b.WriteString("\n")
 
@@ -836,7 +839,7 @@ func (m *Model) exportCurrentData(formatType export.Format) (string, error) {
 	opts := export.Options{
 		Format:     formatType,
 		OutputPath: "",
-		Version:    "1.0.0",
+		Version:    m.Version,
 		Platform:   m.Platform,
 		DeviceName: deviceName,
 		AppName:    appName,

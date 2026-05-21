@@ -3,7 +3,7 @@
 # and upgrades if a newer version is available.
 # Usage: .\scripts\update.ps1
 
-$Repo = "GAM3RG33K/perfmon-lite"
+$Repo = if ($env:PERFMON_REPO) { $env:PERFMON_REPO } else { "GAM3RG33K/perfmon-lite" }
 $BinName = "perfmon-tool.exe"
 
 # ── Locate installed binary ────────────────────────────────────────────

@@ -8,7 +8,7 @@
 
 set -euo pipefail
 
-REPO="GAM3RG33K/perfmon-lite"
+REPO="${PERFMON_REPO:-GAM3RG33K/perfmon-lite}"
 BIN_NAME="perfmon-tool"
 
 # ── Detect platform ────────────────────────────────────────────────────
