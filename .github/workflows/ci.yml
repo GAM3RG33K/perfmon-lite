@@ -223,7 +223,13 @@ jobs:
           TAG="${GITHUB_REF_NAME}"
           for script in scripts/install.sh scripts/update.sh scripts/uninstall.sh scripts/install.ps1 scripts/update.ps1 scripts/uninstall.ps1 scripts/worker.js VERSION USAGE.md; do
             echo "  uploading ${script}..."
-            gh release upload "$TAG" "$script" --clobber
+            for i in 1 2 3 4 5; do
+              if gh release upload "$TAG" "$script" --clobber 2>/dev/null; then
+                break
+              fi
+              echo "  retry $i/5 in 3s..."
+              sleep 3
+            done
           done
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
