@@ -198,12 +198,15 @@ function Nav() {
 
 /* ─── Hero ──────────────────────────────────────────────── */
 
+const VER = import.meta.env.VITE_APP_VERSION || 'dev'
+const CHANNEL = VER.includes('-dev') ? 'Dev' : VER.includes('-beta') ? 'Beta' : 'Stable'
+
 function Hero() {
   return (
     <header className="hero">
       <div className="hero-badge">
         <span className="dot" />
-        v{import.meta.env.VITE_APP_VERSION || 'dev'} · Beta
+        v{VER} · {CHANNEL}
       </div>
       <div className="hero-heading">
         <img src="/assets/logo.svg" alt="perfmon" className="hero-logo" />
@@ -238,7 +241,6 @@ function LiveTerminal({ mouse }) {
   const device = useDeviceInfo()
   const m = useLiveMetrics(device.device)
   const series = useChartHistory(m)
-  const ver = import.meta.env.VITE_APP_VERSION || 'dev'
   const chartW = 52
   const chartH = 8
   const memPct = Math.round((m.memUsed / parseFloat(m.memTotal)) * 100)
@@ -260,7 +262,7 @@ function LiveTerminal({ mouse }) {
 
   const lines = [
     `┌──────────────────────────────────────────────────────────────────┐`,
-    `│ perfmon-tool v${ver}  [MOCK]`,
+    `│ perfmon-tool v${VER}  [MOCK]`,
     `│ Target: ${device.device.padEnd(18)} App: com.example.app [DEBUG]`,
     `│ ${'─'.repeat(64)}`,
     `│ [Dashboard]  [System Logs]`,
