@@ -1,5 +1,8 @@
 # perfmon — Mobile Performance Monitor & Profiler
 
+[![GitHub Downloads (all releases)](https://img.shields.io/github/downloads/GAM3RG33K/perfmon-lite/total?logo=github&style=flat-square&color=CCFF00&label=downloads)](https://github.com/GAM3RG33K/perfmon-lite/releases)
+[![GitHub release (latest by date)](https://img.shields.io/github/v/release/GAM3RG33K/perfmon-lite?logo=go&style=flat-square&color=CCFF00&label=latest)](https://github.com/GAM3RG33K/perfmon-lite/releases/latest)
+
 **Blistering-fast, terminal-based mobile app profiling** — CPU, memory, and thread telemetry for Android and iOS, right in your terminal.
 
 > **v0.0.7 Beta** — Unified btop-style area charts in TUI, exports, and landing page. Feedback welcome!

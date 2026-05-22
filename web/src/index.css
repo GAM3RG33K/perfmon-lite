@@ -761,6 +761,33 @@ a:hover { color: #fff; }
   margin: 0 auto;
 }
 
+.download-count {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 24px;
+  padding: 16px;
+  background: rgba(204, 255, 0, 0.04);
+  border: 1px solid rgba(204, 255, 0, 0.12);
+  border-radius: var(--radius);
+}
+
+.download-count-num {
+  font-family: var(--font-mono);
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: -0.5px;
+}
+
+.download-count-label {
+  font-size: 13px;
+  color: var(--dim);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
 .download-desc {
   font-size: 14px;
   color: var(--dim);

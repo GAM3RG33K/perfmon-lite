@@ -414,10 +414,40 @@ function Install() {
   )
 }
 
+/* ─── Download Counter Hook ─────────────────────────────── */
+
+function useDownloadCount() {
+  const [count, setCount] = useState(null)
+  useEffect(() => {
+    let cancelled = false
+    fetch('https://api.github.com/repos/GAM3RG33K/perfmon-lite/releases?per_page=100')
+      .then(r => r.json())
+      .then(data => {
+        if (cancelled || !Array.isArray(data)) return
+        const total = data.reduce((sum, rel) => {
+          if (!rel.assets) return sum
+          return sum + rel.assets.reduce((s, a) => s + (a.download_count || 0), 0)
+        }, 0)
+        setCount(total)
+      })
+      .catch(() => {})
+    return () => { cancelled = true }
+  }, [])
+  return count
+}
+
+function fmtCount(n) {
+  if (n === null) return null
+  if (n >= 1_000_000) return (n / 1_000_000).toFixed(1).replace(/\.0$/, '') + 'M'
+  if (n >= 1_000) return (n / 1_000).toFixed(1).replace(/\.0$/, '') + 'K'
+  return String(n)
+}
+
 /* ─── Manual Download ───────────────────────────────────── */
 
 function Download() {
   const ver = import.meta.env.VITE_APP_VERSION || 'dev'
+  const count = useDownloadCount()
   return (
     <section className="download-section">
       <div className="container">
@@ -425,6 +455,12 @@ function Download() {
           <h2 className="section-title">Manual Download</h2>
           <p className="section-subtitle">Prefer to grab the binary yourself?</p>
           <div className="download-box">
+            {count !== null && (
+              <div className="download-count">
+                <span className="download-count-num">{fmtCount(count)}</span>
+                <span className="download-count-label">total downloads</span>
+              </div>
+            )}
             <p className="download-desc">
               Download the latest binary from <a href="https://github.com/GAM3RG33K/perfmon-lite/releases">GitHub Releases</a>.
             </p>
