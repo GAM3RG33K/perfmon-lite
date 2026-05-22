@@ -186,7 +186,7 @@ function Nav() {
           <li><a href="#install">Install</a></li>
           <li><a href="https://github.com/GAM3RG33K/perfmon-lite">GitHub</a></li>
           <li>
-            <a href="https://get.perfmon.qzz.io" className="nav-cta">
+            <a href="#install" className="nav-cta">
               Install
             </a>
           </li>
@@ -213,7 +213,7 @@ function Hero() {
         Blistering-fast, terminal-based mobile app profiling. Real-time CPU, memory, and thread telemetry for Android and iOS — right in your terminal.
       </p>
       <div className="cta-row">
-        <a href="https://get.perfmon.qzz.io" className="btn-primary">Install Now</a>
+        <a href="#install" className="btn-primary">Install Now</a>
         <a href="https://github.com/GAM3RG33K/perfmon-lite" className="btn-secondary">View on GitHub</a>
       </div>
     </header>
