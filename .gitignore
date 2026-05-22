@@ -36,6 +36,9 @@ dist/
 build/
 release/
 
+# CNAME — generated at CI build time
+CNAME
+
 # Local debugging artifacts
 .local/
 coverage.out
