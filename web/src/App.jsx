@@ -366,8 +366,19 @@ function Features() {
 /* ─── Install ───────────────────────────────────────────── */
 
 function Install() {
-  const [tab, setTab] = useState('unix')
+  const [platform, setPlatform] = useState('unix')
+  const [channel, setChannel] = useState('stable')
   const mouse = useMousePos()
+
+  const unixCmd = channel === 'stable'
+    ? 'curl -sfL https://get.perfmon.qzz.io | bash'
+    : `curl -sfL https://get.perfmon.qzz.io | PERFMON_CHANNEL=${channel} bash`
+
+  const winCmd = channel === 'stable'
+    ? 'iwr https://get.perfmon.qzz.io/windows -useb | iex'
+    : `iwr https://get.perfmon.qzz.io/windows -useb | PERFMON_CHANNEL=${channel} iex`
+
+  const displayCmd = platform === 'unix' ? unixCmd : winCmd
 
   return (
     <section className="install-section" id="install">
@@ -376,22 +387,25 @@ function Install() {
           <div className="install-box">
             <h2>Install in seconds</h2>
             <div className="install-platform-tabs">
-              <span className={`install-tab ${tab === 'unix' ? 'active' : ''}`} onClick={() => setTab('unix')}>macOS / Linux</span>
-              <span className={`install-tab ${tab === 'win' ? 'active' : ''}`} onClick={() => setTab('win')}>Windows</span>
+              <span className={`install-tab ${channel === 'stable' ? 'active' : ''}`} onClick={() => setChannel('stable')}>Stable</span>
+              <span className={`install-tab ${channel === 'beta' ? 'active' : ''}`} onClick={() => setChannel('beta')}>Beta</span>
+              <span className={`install-tab ${channel === 'dev' ? 'active' : ''}`} onClick={() => setChannel('dev')}>Dev</span>
+            </div>
+            <div className="install-platform-tabs" style={{ marginBottom: 16 }}>
+              <span className={`install-tab ${platform === 'unix' ? 'active' : ''}`} onClick={() => setPlatform('unix')}>macOS / Linux</span>
+              <span className={`install-tab ${platform === 'win' ? 'active' : ''}`} onClick={() => setPlatform('win')}>Windows</span>
             </div>
             <div className="code-wrap" style={{ transform: `perspective(400px) rotateX(${(mouse.y - 0.5) * 1.5}deg)` }}>
               <div className="code-block">
-                {tab === 'unix' ? (
-                  <><span className="comment"># macOS / Linux</span>
-                  <br /><span className="prompt">$</span> curl -sfL https://get.perfmon.qzz.io | bash</>
+                {platform === 'unix' ? (
+                  <><span className="comment"># macOS / Linux {channel !== 'stable' ? `(${channel})` : ''}</span>
+                  <br /><span className="prompt">$</span> {displayCmd}</>
                 ) : (
-                  <><span className="comment"># Windows (PowerShell)</span>
-                  <br /><span className="prompt">PS&gt;</span> iwr https://get.perfmon.qzz.io/windows -useb | iex</>
+                  <><span className="comment"># Windows (PowerShell) {channel !== 'stable' ? `(${channel})` : ''}</span>
+                  <br /><span className="prompt">PS&gt;</span> {displayCmd}</>
                 )}
               </div>
-              <CopyButton text={tab === 'unix'
-                ? 'curl -sfL https://get.perfmon.qzz.io | bash'
-                : 'iwr https://get.perfmon.qzz.io/windows -useb | iex'} />
+              <CopyButton text={displayCmd} />
             </div>
           </div>
         </ScrollReveal>

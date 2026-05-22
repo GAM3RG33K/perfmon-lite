@@ -1,6 +1,8 @@
 #!/bin/bash
 # perfmon — uninstall.sh
 # Removes perfmon-tool binary from common install locations.
+# Usage: ./scripts/uninstall.sh
+#   or:  curl -sfL https://get.perfmon.qzz.io/uninstall | bash
 set -euo pipefail
 
 REMOVED=false
@@ -28,6 +30,7 @@ echo "  ────────────────────────
 echo "  Goodbye! Thanks for trying perfmon-tool."
 echo ""
 echo "  To reinstall:"
-INSTALL_URL="${PERFMON_INSTALL_URL:-https://get.perfmon.qzz.io}"
-echo "    curl -sfL $INSTALL_URL | bash"
+echo "    stable:  curl -sfL https://get.perfmon.qzz.io | bash"
+echo "    dev:     curl -sfL https://get.perfmon.qzz.io | PERFMON_CHANNEL=dev bash"
+echo "    beta:    curl -sfL https://get.perfmon.qzz.io | PERFMON_CHANNEL=beta bash"
 echo "  ─────────────────────────────────────"

@@ -1,15 +1,41 @@
 #!/bin/bash
 # perfmon — install.sh
-# Downloads the latest release binary for your OS/arch and installs it.
+# Downloads a release binary for your OS/arch and installs it.
+# Supports stable, dev, and beta channels.
+#
 # Usage:
 #   macOS/Linux: curl -sfL https://get.perfmon.qzz.io | bash
-#   Windows:     iwr https://get.perfmon.qzz.io/windows -useb | iex
-#   or:          ./scripts/install.sh [--prefix /usr/local]
+#   Dev channel: curl -sfL https://get.perfmon.qzz.io | PERFMON_CHANNEL=dev bash
+#   Beta:        curl -sfL https://get.perfmon.qzz.io | PERFMON_CHANNEL=beta bash
+#   or:          ./scripts/install.sh [--prefix /usr/local] [--channel stable|dev|beta]
 
 set -euo pipefail
 
 REPO="${PERFMON_REPO:-GAM3RG33K/perfmon-lite}"
 BIN_NAME="perfmon-tool"
+CHANNEL="${PERFMON_CHANNEL:-stable}"
+
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --prefix) PREFIX_ARG="$2"; shift 2 ;;
+    --channel|-c) CHANNEL="$2"; shift 2 ;;
+    --help|-h)
+      echo "Usage: $0 [--prefix <dir>] [--channel stable|dev|beta]"
+      echo "  PERFMON_CHANNEL env var can also set the channel (default: stable)"
+      exit 0 ;;
+    *)
+      if [ -z "${PREFIX_ARG:-}" ]; then
+        PREFIX_ARG="$1"; shift
+      else
+        echo "ERROR: unknown argument: $1"; exit 1
+      fi ;;
+  esac
+done
+
+case "$CHANNEL" in
+  stable|dev|beta) ;;
+  *) echo "ERROR: invalid channel '$CHANNEL' (use stable, dev, or beta)"; exit 1 ;;
+esac
 
 # ── Detect platform ────────────────────────────────────────────────────
 OS="$(uname -s)"
@@ -28,7 +54,7 @@ case "$ARCH" in
 esac
 
 # ── Resolve install directory ──────────────────────────────────────────
-PREFIX="${1:-}"
+PREFIX="${PREFIX_ARG:-}"
 if [ -z "$PREFIX" ]; then
   if [ -w "/usr/local/bin" ]; then
     PREFIX="/usr/local"
@@ -39,16 +65,37 @@ if [ -z "$PREFIX" ]; then
 fi
 INSTALL_DIR="${PREFIX}/bin"
 
-# ── Fetch latest release tag from GitHub ───────────────────────────────
-echo "  Checking latest release..."
-LATEST="$(
-  curl -sfL "https://api.github.com/repos/${REPO}/releases/latest" \
-    | grep '"tag_name"' \
-    | sed 's/.*"tag_name": *"\(.*\)",*/\1/'
-)"
+# ── Fetch release tag ──────────────────────────────────────────────────
+echo "  checking $CHANNEL channel..."
+fetch_tag() {
+  local ch="$1"
+  case "$ch" in
+    dev)
+      curl -sfL "https://api.github.com/repos/${REPO}/releases?per_page=10" \
+        | grep '"tag_name":' \
+        | sed 's/.*"tag_name": *"\(.*\)",*/\1/' \
+        | grep -- '-dev' \
+        | head -1
+      ;;
+    beta)
+      curl -sfL "https://api.github.com/repos/${REPO}/releases?per_page=10" \
+        | grep '"tag_name":' \
+        | sed 's/.*"tag_name": *"\(.*\)",*/\1/' \
+        | grep -- '-beta' \
+        | head -1
+      ;;
+    *)
+      curl -sfL "https://api.github.com/repos/${REPO}/releases/latest" \
+        | grep '"tag_name":' \
+        | sed 's/.*"tag_name": *"\(.*\)",*/\1/'
+      ;;
+  esac
+}
+
+LATEST="$(fetch_tag "$CHANNEL")"
 
 if [ -z "$LATEST" ]; then
-  echo "ERROR: could not fetch latest release from GitHub"
+  echo "ERROR: could not fetch latest release for '$CHANNEL' channel from GitHub"
   exit 1
 fi
 echo "  latest release: $LATEST"
@@ -84,7 +131,7 @@ if ! "${INSTALL_DIR}/${BIN_NAME}" --version > /dev/null 2>&1; then
 fi
 
 echo "  ─────────────────────────────────────"
-echo "   perfmon ${LATEST} installed!"
+echo "   perfmon ${LATEST} installed! (channel: $CHANNEL)"
 echo "   Binary: ${INSTALL_DIR}/${BIN_NAME}"
 echo ""
 echo "   Make sure ${INSTALL_DIR} is in your PATH."

@@ -1,14 +1,25 @@
 # perfmon — install.ps1
-# Downloads the latest release binary for Windows and installs it.
+# Downloads a release binary for Windows and installs it.
+# Supports stable, dev, and beta channels.
+#
 # Usage: iwr https://get.perfmon.qzz.io/windows -useb | iex
-#   or:  .\scripts\install.ps1
+#   Dev:  iwr https://get.perfmon.qzz.io/windows -useb | PERFMON_CHANNEL=dev iex
+#   or:   .\scripts\install.ps1 -Channel dev
 
 param(
-  [string]$InstallDir = ""
+  [string]$InstallDir = "",
+  [string]$Channel = ""
 )
 
 $Repo = if ($env:PERFMON_REPO) { $env:PERFMON_REPO } else { "GAM3RG33K/perfmon-lite" }
 $BinName = "perfmon-tool.exe"
+
+# Resolve channel: param > env var > default
+if (-not $Channel) { $Channel = if ($env:PERFMON_CHANNEL) { $env:PERFMON_CHANNEL } else { "stable" } }
+if (@("stable", "dev", "beta") -notcontains $Channel) {
+  Write-Host "ERROR: invalid channel '$Channel' (use stable, dev, or beta)"
+  exit 1
+}
 
 # ── Detect architecture ─────────────────────────────────────────────────
 $Arch = $env:PROCESSOR_ARCHITECTURE
@@ -28,7 +39,6 @@ if (-not $InstallDir) {
   if (-not (Test-Path $LocalDir)) { New-Item -Type Directory -Force $LocalDir | Out-Null }
   $InstallDir = $LocalDir
 
-  # Check if it's in PATH already
   $InPath = [Environment]::GetEnvironmentVariable("PATH", "User") -match [regex]::Escape($InstallDir)
   if (-not $InPath) {
     [Environment]::SetEnvironmentVariable("PATH", "$InstallDir;$env:PATH", "User")
@@ -39,13 +49,32 @@ if (-not $InstallDir) {
 
 if (-not (Test-Path $InstallDir)) { New-Item -Type Directory -Force $InstallDir | Out-Null }
 
-# ── Fetch latest release ───────────────────────────────────────────────
-Write-Host "  Checking latest release..."
-$ApiUrl = "https://api.github.com/repos/$Repo/releases/latest"
+# ── Fetch release tag ──────────────────────────────────────────────────
+Write-Host "  checking $Channel channel..."
+function Fetch-Tag {
+  param([string]$ch)
+  switch ($ch) {
+    "dev" {
+      $url = "https://api.github.com/repos/$Repo/releases?per_page=10"
+      $releases = Invoke-RestMethod -Uri $url -UseBasicParsing
+      return ($releases | Where-Object { $_.tag_name -match '-dev' } | Select-Object -First 1).tag_name
+    }
+    "beta" {
+      $url = "https://api.github.com/repos/$Repo/releases?per_page=10"
+      $releases = Invoke-RestMethod -Uri $url -UseBasicParsing
+      return ($releases | Where-Object { $_.tag_name -match '-beta' } | Select-Object -First 1).tag_name
+    }
+    default {
+      $url = "https://api.github.com/repos/$Repo/releases/latest"
+      return (Invoke-RestMethod -Uri $url -UseBasicParsing).tag_name
+    }
+  }
+}
+
 try {
-  $Latest = (Invoke-RestMethod -Uri $ApiUrl -UseBasicParsing).tag_name
+  $Latest = Fetch-Tag $Channel
 } catch {
-  Write-Host "ERROR: could not fetch latest release from GitHub"
+  Write-Host "ERROR: could not fetch latest release for '$Channel' channel from GitHub"
   exit 1
 }
 Write-Host "  latest release: $Latest"
@@ -78,7 +107,7 @@ try {
 
 Write-Host ""
 Write-Host "  ─────────────────────────────────────"
-Write-Host "   perfmon ${Latest} installed!"
+Write-Host "   perfmon ${Latest} installed! (channel: $Channel)"
 Write-Host "   Binary: $OutFile"
 Write-Host "   PATH:   $InstallDir"
 Write-Host ""

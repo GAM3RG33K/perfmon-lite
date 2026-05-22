@@ -1,7 +1,13 @@
 # perfmon — update.ps1
 # Checks the currently installed version against the latest GitHub release
 # and upgrades if a newer version is available.
-# Usage: .\scripts\update.ps1
+# Supports stable, dev, and beta channels (auto-detected from current version).
+#
+# Usage: .\scripts\update.ps1 [-Channel stable|dev|beta]
+
+param(
+  [string]$Channel = ""
+)
 
 $Repo = if ($env:PERFMON_REPO) { $env:PERFMON_REPO } else { "GAM3RG33K/perfmon-lite" }
 $BinName = "perfmon-tool.exe"
@@ -9,7 +15,6 @@ $BinName = "perfmon-tool.exe"
 # ── Locate installed binary ────────────────────────────────────────────
 $BinPath = Get-Command $BinName -ErrorAction SilentlyContinue
 if (-not $BinPath) {
-  # Check common locations
   $Paths = @(
     "$env:LOCALAPPDATA\perfmon\$BinName",
     "$env:ProgramFiles\perfmon\$BinName",
@@ -38,13 +43,45 @@ try {
 }
 Write-Host "  installed: v${Current}"
 
-# ── Fetch latest release ───────────────────────────────────────────────
+# ── Resolve channel ────────────────────────────────────────────────────
+if (-not $Channel) { $Channel = if ($env:PERFMON_CHANNEL) { $env:PERFMON_CHANNEL } else { "" } }
+if (-not $Channel) {
+  if ($Current -match '-dev') { $Channel = "dev" }
+  elseif ($Current -match '-beta') { $Channel = "beta" }
+  else { $Channel = "stable" }
+}
+if (@("stable", "dev", "beta") -notcontains $Channel) {
+  Write-Host "ERROR: invalid channel '$Channel' (use stable, dev, or beta)"
+  exit 1
+}
+Write-Host "  channel:    $Channel"
+
+# ── Fetch release from GitHub ──────────────────────────────────────────
 Write-Host "  checking GitHub..."
-$ApiUrl = "https://api.github.com/repos/$Repo/releases/latest"
+function Fetch-Tag {
+  param([string]$ch)
+  switch ($ch) {
+    "dev" {
+      $url = "https://api.github.com/repos/$Repo/releases?per_page=10"
+      $releases = Invoke-RestMethod -Uri $url -UseBasicParsing
+      return ($releases | Where-Object { $_.tag_name -match '-dev' } | Select-Object -First 1).tag_name
+    }
+    "beta" {
+      $url = "https://api.github.com/repos/$Repo/releases?per_page=10"
+      $releases = Invoke-RestMethod -Uri $url -UseBasicParsing
+      return ($releases | Where-Object { $_.tag_name -match '-beta' } | Select-Object -First 1).tag_name
+    }
+    default {
+      $url = "https://api.github.com/repos/$Repo/releases/latest"
+      return (Invoke-RestMethod -Uri $url -UseBasicParsing).tag_name
+    }
+  }
+}
+
 try {
-  $Latest = (Invoke-RestMethod -Uri $ApiUrl -UseBasicParsing).tag_name
+  $Latest = Fetch-Tag $Channel
 } catch {
-  Write-Host "ERROR: could not fetch latest release from GitHub"
+  Write-Host "ERROR: could not fetch latest release for '$Channel' channel from GitHub"
   exit 1
 }
 Write-Host "  latest:     ${Latest}"
@@ -53,7 +90,7 @@ Write-Host "  latest:     ${Latest}"
 $LatestStr = $Latest.TrimStart("v")
 if ($Current -eq $LatestStr) {
   Write-Host ""
-  Write-Host "  ✓ perfmon is already up to date (v${Current})"
+  Write-Host "  ✓ perfmon is already up to date on '$Channel' channel (v${Current})"
   exit 0
 }
 
@@ -105,6 +142,6 @@ try {
 
 Write-Host ""
 Write-Host "  ─────────────────────────────────────"
-Write-Host "   perfmon updated: v${Current} → v${Latest}"
+Write-Host "   perfmon updated: v${Current} → v${Latest} (channel: $Channel)"
 Write-Host "   Binary: $BinFullPath"
 Write-Host "  ─────────────────────────────────────"
