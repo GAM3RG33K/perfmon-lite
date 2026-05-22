@@ -112,7 +112,7 @@ release:
   name_template: "v{{ .Version }}"
 
 changelog:
-  use: github
+  use: git
   sort: asc
   groups:
     - title: Features
