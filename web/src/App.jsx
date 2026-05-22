@@ -1,22 +1,34 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { miniGauge, renderAreaBlock } from './tuiChart'
 
+/* ─── Data ──────────────────────────────────────────────── */
+
 const FEATURES = [
-  { icon: '⚡', title: 'Instant Start', desc: 'Boot-to-profiling in under a second. No heavy IDEs.' },
-  { icon: '📱', title: 'Android & iOS', desc: 'One interface for both platforms. Auto-detect devices.' },
-  { icon: '📊', title: 'Live Charts', desc: 'Real-time CPU, memory, and thread sparkline charts.' },
-  { icon: '📦', title: 'Export Anywhere', desc: 'Export to JSON, Markdown, or HTML. Perfect for CI/CD.' },
-  { icon: '🔋', title: 'Zero Bloat', desc: 'Single 5.5MB binary. No runtime dependencies.' },
-  { icon: '🎯', title: 'Target by App', desc: 'Profile specific apps with --id flag.' },
+  { icon: '⚡', title: 'Instant Start', desc: 'Boot-to-profiling in under a second. No heavy SDKs or IDEs required.' },
+  { icon: '📱', title: 'Android & iOS', desc: 'One interface for both platforms. Auto-detect connected devices.' },
+  { icon: '📊', title: 'Live Charts', desc: 'Real-time CPU, memory, and thread telemetry with btop-style sparklines.' },
+  { icon: '📦', title: 'Export Anywhere', desc: 'JSON, Markdown, HTML, and PDF exports. Perfect for CI/CD pipelines.' },
+  { icon: '🔋', title: 'Zero Bloat', desc: 'Single 5.5MB binary. No runtime dependencies. Just download and run.' },
+  { icon: '🎯', title: 'Target by App', desc: 'Profile specific apps with --id. Debug vs Release build detection.' },
+]
+
+const HOW_STEPS = [
+  { icon: '📥', title: 'Install', desc: 'One command. Single binary. No dependencies.' },
+  { icon: '🔌', title: 'Connect', desc: 'Plug in your device or start a simulator.' },
+  { icon: '📈', title: 'Profile', desc: 'Watch real-time CPU, memory, and threads.' },
+  { icon: '💾', title: 'Export', desc: 'Save as JSON, HTML, Markdown, or PDF.' },
 ]
 
 const COMMANDS = [
-  ['perfmon-tool --mock', 'Try with simulated data'],
-  ['perfmon-tool', 'Auto-detect and profile'],
-  ['perfmon-tool --id com.example.app', 'Target a specific app'],
-  ['perfmon-tool devices', 'List connected devices'],
-  ['perfmon-tool update', 'Self-update to latest'],
+  ['perfmon-tool --mock', 'Try with simulated data (no device needed)'],
+  ['perfmon-tool', 'Auto-detect platform and start profiling'],
+  ['perfmon-tool --id com.example.app', 'Target a specific app by package ID'],
+  ['perfmon-tool devices', 'List all connected devices'],
+  ['perfmon-tool --export html', 'Export telemetry to HTML report'],
+  ['perfmon-tool update', 'Self-update to the latest version'],
 ]
+
+/* ─── Hooks ─────────────────────────────────────────────── */
 
 function useScrollY() {
   const [y, setY] = useState(0)
@@ -40,8 +52,6 @@ function useMousePos() {
   return pos
 }
 
-/* ─── Device detection ─────────────────────────────────── */
-
 function useDeviceInfo() {
   const [info] = useState(() => {
     const ua = navigator.userAgent
@@ -57,8 +67,6 @@ function useDeviceInfo() {
   return info
 }
 
-/* ─── Live metrics hook ────────────────────────────────── */
-
 function useLiveMetrics(deviceName) {
   const totalMem = navigator.deviceMemory || 8
   const isChrome = typeof performance?.memory?.usedJSHeapSize === 'number'
@@ -66,7 +74,6 @@ function useLiveMetrics(deviceName) {
   const [metrics, setMetrics] = useState(() => {
     let initialMem = totalMem * 0.45
     if (isChrome) {
-      // Real JS heap ratio scaled to total RAM
       const heapRatio = performance.memory.usedJSHeapSize / performance.memory.jsHeapSizeLimit
       initialMem = Math.round(totalMem * heapRatio * 100) / 100
       if (initialMem < 0.5 || initialMem > totalMem * 0.9) initialMem = totalMem * 0.45
@@ -88,14 +95,11 @@ function useLiveMetrics(deviceName) {
     let prevMem = 0
 
     const tick = () => {
-      // Smooth CPU: drift slowly ±3% per tick, cap at 5-80%
       prevLoad += (Math.random() - 0.5) * 6
       prevLoad = Math.max(5, Math.min(80, prevLoad))
       const load = Math.round(prevLoad)
 
-      // Smooth memory: very slow drift ±2% of total per tick
       if (isChrome) {
-        // Real JS heap data
         const heapRatio = performance.memory.usedJSHeapSize / performance.memory.jsHeapSizeLimit
         const target = total * heapRatio
         prevMem = prevMem === 0 ? target : prevMem + (target - prevMem) * 0.1
@@ -119,72 +123,6 @@ function useLiveMetrics(deviceName) {
   return metrics
 }
 
-/* ─── Components ────────────────────────────────────────── */
-
-function ParallaxSection({ children, speed = 0.3, className = '' }) {
-  const scrollY = useScrollY()
-  const ref = useRef(null)
-  const [top, setTop] = useState(0)
-  useEffect(() => {
-    const el = ref.current
-    if (!el) return
-    const o = new IntersectionObserver(([e]) => { if (e.isIntersecting) setTop(e.boundingClientRect.top + window.scrollY) })
-    o.observe(el)
-    return () => o.disconnect()
-  }, [])
-  const offset = top ? (scrollY - top) * speed : 0
-  return <div ref={ref} className={className} style={{ transform: `translateY(${offset}px)` }}>{children}</div>
-}
-
-function Floaters() {
-  const scrollY = useScrollY()
-  const mouse = useMousePos()
-  const symbols = ['</>', '{ }', '()', '[]', '#!', '=>', '/*', '*/', '&&', '||']
-  return (
-    <div className="floaters" aria-hidden="true">
-      {symbols.map((s, i) => {
-        const driftX = Math.sin(scrollY * 0.001 + i) * 20 + (mouse.x - 0.5) * 40 * (1 + (i % 3) * 0.5)
-        const driftY = Math.cos(scrollY * 0.0008 + i * 1.5) * 15
-        return (
-          <span key={i} className="floater" style={{
-            left: `${(i % 5) * 20 + 5}%`,
-            top: `${i * 15 + 10}%`,
-            transform: `translate(${driftX}px, ${driftY}px)`,
-            opacity: 0.06 + (i % 3) * 0.03,
-            fontSize: `${12 + (i % 4) * 4}px`,
-          }}>{s}</span>
-        )
-      })}
-    </div>
-  )
-}
-
-function ScrollReveal({ children, delay = 0 }) {
-  const ref = useRef(null)
-  const [visible, setVisible] = useState(false)
-  useEffect(() => {
-    const el = ref.current
-    if (!el) return
-    const o = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setTimeout(() => setVisible(true), delay); o.disconnect() } }, { threshold: 0.1 })
-    o.observe(el)
-    return () => o.disconnect()
-  }, [delay])
-  return <div ref={ref} className={`reveal ${visible ? 'revealed' : ''}`}>{children}</div>
-}
-
-function CopyButton({ text }) {
-  const [copied, setCopied] = useState(false)
-  return (
-    <button className={`copy-btn ${copied ? 'copied' : ''}`}
-      onClick={() => { navigator.clipboard.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 2000) }}
-      title="Copy command">
-      {copied ? '✓' : '⎘'}
-    </button>
-  )
-}
-
-/* ─── Terminal with live metrics ────────────────────────── */
-
 function useChartHistory(metrics) {
   const history = useRef({ cpu: [], mem: [], ticks: 0 })
   const [series, setSeries] = useState({ cpu: [], mem: [], ticks: 0 })
@@ -200,6 +138,89 @@ function useChartHistory(metrics) {
 
   return series
 }
+
+/* ─── Utility Components ────────────────────────────────── */
+
+function ScrollReveal({ children, delay = 0, className = '' }) {
+  const ref = useRef(null)
+  const [visible, setVisible] = useState(false)
+  useEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const o = new IntersectionObserver(
+      ([e]) => { if (e.isIntersecting) { setTimeout(() => setVisible(true), delay); o.disconnect() } },
+      { threshold: 0.1 }
+    )
+    o.observe(el)
+    return () => o.disconnect()
+  }, [delay])
+  return <div ref={ref} className={`reveal ${visible ? 'revealed' : ''} ${className}`}>{children}</div>
+}
+
+function CopyButton({ text }) {
+  const [copied, setCopied] = useState(false)
+  return (
+    <button
+      className={`copy-btn ${copied ? 'copied' : ''}`}
+      onClick={() => { navigator.clipboard.writeText(text); setCopied(true); setTimeout(() => setCopied(false), 2000) }}
+      title="Copy command"
+    >
+      {copied ? '✓' : '⎘'}
+    </button>
+  )
+}
+
+/* ─── Navigation ────────────────────────────────────────── */
+
+function Nav() {
+  const scrollY = useScrollY()
+  return (
+    <nav className={`nav ${scrollY > 40 ? 'scrolled' : ''}`}>
+      <div className="nav-inner">
+        <a href="#" className="nav-brand">
+          <img src="/assets/logo.svg" alt="" />
+          <span>perfmon</span>
+        </a>
+        <ul className="nav-links">
+          <li><a href="#features">Features</a></li>
+          <li><a href="#install">Install</a></li>
+          <li><a href="https://github.com/GAM3RG33K/perfmon-lite">GitHub</a></li>
+          <li>
+            <a href="https://get.perfmon.qzz.io" className="nav-cta">
+              Install
+            </a>
+          </li>
+        </ul>
+      </div>
+    </nav>
+  )
+}
+
+/* ─── Hero ──────────────────────────────────────────────── */
+
+function Hero() {
+  return (
+    <header className="hero">
+      <div className="hero-badge">
+        <span className="dot" />
+        v{import.meta.env.VITE_APP_VERSION || 'dev'} · Beta
+      </div>
+      <div className="hero-heading">
+        <img src="/assets/logo.svg" alt="perfmon" className="hero-logo" />
+        <h1>perfmon</h1>
+      </div>
+      <p className="hero-desc">
+        Blistering-fast, terminal-based mobile app profiling. Real-time CPU, memory, and thread telemetry for Android and iOS — right in your terminal.
+      </p>
+      <div className="cta-row">
+        <a href="https://get.perfmon.qzz.io" className="btn-primary">Install Now</a>
+        <a href="https://github.com/GAM3RG33K/perfmon-lite" className="btn-secondary">View on GitHub</a>
+      </div>
+    </header>
+  )
+}
+
+/* ─── Live Terminal ─────────────────────────────────────── */
 
 function lineClass(line, inCpu, inMem) {
   if (line.includes('CPU Utilization')) return 'chart-title cpu-title'
@@ -239,7 +260,7 @@ function LiveTerminal({ mouse }) {
 
   const lines = [
     `┌──────────────────────────────────────────────────────────────────┐`,
-    `│ perfmon v${ver}  [MOCK]`,
+    `│ perfmon-tool v${ver}  [MOCK]`,
     `│ Target: ${device.device.padEnd(18)} App: com.example.app [DEBUG]`,
     `│ ${'─'.repeat(64)}`,
     `│ [Dashboard]  [System Logs]`,
@@ -265,15 +286,20 @@ function LiveTerminal({ mouse }) {
   return (
     <section className="terminal-section">
       <div className="terminal" style={{
-        transform: `rotateX(${(mouse.y - 0.5) * 3}deg) rotateY(${(mouse.x - 0.5) * 3}deg)`,
+        transform: `rotateX(${(mouse.y - 0.5) * 2.5}deg) rotateY(${(mouse.x - 0.5) * 2.5}deg)`,
       }}>
         <div className="terminal-header">
-          <span className="dot"></span><span className="dot"></span><span className="dot"></span>
-          <span className="terminal-title">perfmon-tool — live</span>
+          <div className="terminal-dots">
+            <span /><span /><span />
+          </div>
+          <span className="terminal-title">perfmon-tool — live profiling</span>
         </div>
         <div className="terminal-body">
           {lines.map((l, i) => (
-            <div key={i} className={`line ${lineClass(l, i > cpuStart && i <= cpuStart + cpuChart.length, i > memStart && i <= memStart + memChart.length)}`}>
+            <div
+              key={i}
+              className={`line ${lineClass(l, i > cpuStart && i <= cpuStart + cpuChart.length, i > memStart && i <= memStart + memChart.length)}`}
+            >
               {l}
             </div>
           ))}
@@ -284,45 +310,46 @@ function LiveTerminal({ mouse }) {
   )
 }
 
-/* ─── App ────────────────────────────────────────────────── */
+/* ─── How It Works ──────────────────────────────────────── */
 
-export default function App() {
-  const mouse = useMousePos()
-  const [installTab, setInstallTab] = useState('unix')
-
+function HowItWorks() {
   return (
-    <div className="app">
-      <div className="parallax-bg" style={{ transform: `translateY(${useScrollY() * 0.15}px)` }} />
-      <div className="bg-grid" />
-      <div className="bg-glow" style={{ transform: `translate(${(mouse.x - 0.5) * 20}px, ${(mouse.y - 0.5) * 20}px)` }} />
-      <Floaters />
-
-      <ParallaxSection speed={-0.08}>
-        <header className="hero">
-          <div className="hero-badge">v{import.meta.env.VITE_APP_VERSION || 'dev'} &nbsp;·&nbsp; Beta</div>
-          <div className="hero-heading">
-            <img src="/assets/logo.svg" alt="perfmon" className="hero-logo" />
-            <h1>perfmon</h1>
-          </div>
-          <p className="hero-desc">Blistering-fast, terminal-based mobile app profiling. CPU, memory, and thread telemetry for Android and iOS — right in your terminal.</p>
-          <div className="cta-row">
-            <a href="https://get.perfmon.qzz.io" className="btn-primary">Install</a>
-            <a href="https://github.com/GAM3RG33K/perfmon-lite" className="btn-secondary">GitHub</a>
-          </div>
-        </header>
-      </ParallaxSection>
-
-      <div className="terminal-wrapper" style={{ perspective: '800px' }}>
-        <ParallaxSection speed={0.06}>
-          <LiveTerminal mouse={mouse} />
-        </ParallaxSection>
+    <section className="how-section">
+      <div className="container--wide container">
+        <ScrollReveal>
+          <h2 className="section-title">How it works</h2>
+          <p className="section-subtitle">From zero to profiling in under a minute.</p>
+        </ScrollReveal>
+        <div className="how-grid">
+          {HOW_STEPS.map((step, i) => (
+            <ScrollReveal key={step.title} delay={i * 80}>
+              <div className="how-step">
+                <span className="how-step-number">{i + 1}</span>
+                <span className="how-step-icon">{step.icon}</span>
+                <h3>{step.title}</h3>
+                <p>{step.desc}</p>
+              </div>
+            </ScrollReveal>
+          ))}
+        </div>
       </div>
+    </section>
+  )
+}
 
-      <section className="features-section">
-        <ScrollReveal><h2 className="section-title">Why perfmon?</h2></ScrollReveal>
+/* ─── Features ──────────────────────────────────────────── */
+
+function Features() {
+  return (
+    <section className="features-section" id="features">
+      <div className="container">
+        <ScrollReveal>
+          <h2 className="section-title">Why perfmon?</h2>
+          <p className="section-subtitle">Everything you need. Nothing you don't.</p>
+        </ScrollReveal>
         <div className="features-grid">
           {FEATURES.map((f, i) => (
-            <ScrollReveal key={f.title} delay={i * 80}>
+            <ScrollReveal key={f.title} delay={i * 60}>
               <div className="card">
                 <span className="card-icon">{f.icon}</span>
                 <h3>{f.title}</h3>
@@ -331,88 +358,194 @@ export default function App() {
             </ScrollReveal>
           ))}
         </div>
-      </section>
+      </div>
+    </section>
+  )
+}
 
-      <ParallaxSection speed={0.05}>
-        <section className="install-section">
-          <ScrollReveal>
-            <div className="install-box">
-              <h2>Install in seconds</h2>
-              <div className="install-platform-tabs">
-                <span className={`install-tab ${installTab === 'unix' ? 'active' : ''}`} onClick={() => setInstallTab('unix')}>macOS / Linux</span>
-                <span className={`install-tab ${installTab === 'win' ? 'active' : ''}`} onClick={() => setInstallTab('win')}>Windows</span>
-              </div>
-              <div className="code-wrap" style={{ transform: `perspective(400px) rotateX(${(mouse.y - 0.5) * 2}deg)` }}>
-                <div className="code-block">
-                  {installTab === 'unix' ? (
-                    <><span className="comment"># macOS / Linux</span>
-                    <br /><span className="prompt">$</span> curl -sfL https://get.perfmon.qzz.io | bash</>
-                  ) : (
-                    <><span className="comment"># Windows (PowerShell)</span>
-                    <br /><span className="prompt">PS&gt;</span> iwr https://get.perfmon.qzz.io/windows -useb | iex</>
-                  )}
-                </div>
-                <CopyButton text={installTab === 'unix'
-                  ? 'curl -sfL https://get.perfmon.qzz.io | bash'
-                  : 'iwr https://get.perfmon.qzz.io/windows -useb | iex'} />
-              </div>
+/* ─── Install ───────────────────────────────────────────── */
+
+function Install() {
+  const [tab, setTab] = useState('unix')
+  const mouse = useMousePos()
+
+  return (
+    <section className="install-section" id="install">
+      <div className="container--narrow container">
+        <ScrollReveal>
+          <div className="install-box">
+            <h2>Install in seconds</h2>
+            <div className="install-platform-tabs">
+              <span className={`install-tab ${tab === 'unix' ? 'active' : ''}`} onClick={() => setTab('unix')}>macOS / Linux</span>
+              <span className={`install-tab ${tab === 'win' ? 'active' : ''}`} onClick={() => setTab('win')}>Windows</span>
             </div>
-          </ScrollReveal>
-        </section>
-      </ParallaxSection>
+            <div className="code-wrap" style={{ transform: `perspective(400px) rotateX(${(mouse.y - 0.5) * 1.5}deg)` }}>
+              <div className="code-block">
+                {tab === 'unix' ? (
+                  <><span className="comment"># macOS / Linux</span>
+                  <br /><span className="prompt">$</span> curl -sfL https://get.perfmon.qzz.io | bash</>
+                ) : (
+                  <><span className="comment"># Windows (PowerShell)</span>
+                  <br /><span className="prompt">PS&gt;</span> iwr https://get.perfmon.qzz.io/windows -useb | iex</>
+                )}
+              </div>
+              <CopyButton text={tab === 'unix'
+                ? 'curl -sfL https://get.perfmon.qzz.io | bash'
+                : 'iwr https://get.perfmon.qzz.io/windows -useb | iex'} />
+            </div>
+          </div>
+        </ScrollReveal>
+      </div>
+    </section>
+  )
+}
 
-      <section className="download-section">
+/* ─── Manual Download ───────────────────────────────────── */
+
+function Download() {
+  const ver = import.meta.env.VITE_APP_VERSION || 'dev'
+  return (
+    <section className="download-section">
+      <div className="container">
         <ScrollReveal>
           <h2 className="section-title">Manual Download</h2>
+          <p className="section-subtitle">Prefer to grab the binary yourself?</p>
           <div className="download-box">
-            <p className="download-desc">Download the latest binary from <a href="https://github.com/GAM3RG33K/perfmon-lite/releases">GitHub Releases</a>.</p>
+            <p className="download-desc">
+              Download the latest binary from <a href="https://github.com/GAM3RG33K/perfmon-lite/releases">GitHub Releases</a>.
+            </p>
             <table className="dl-table">
               <thead><tr><th>Platform</th><th>File</th></tr></thead>
               <tbody>
-                <tr><td>macOS (Intel)</td><td><code>perfmon-tool-{import.meta.env.VITE_APP_VERSION || 'dev'}-darwin-amd64</code></td></tr>
-                <tr><td>macOS (Apple Silicon)</td><td><code>perfmon-tool-{import.meta.env.VITE_APP_VERSION || 'dev'}-darwin-arm64</code></td></tr>
-                <tr><td>Linux (x86_64)</td><td><code>perfmon-tool-{import.meta.env.VITE_APP_VERSION || 'dev'}-linux-amd64</code></td></tr>
-                <tr><td>Linux (ARM64)</td><td><code>perfmon-tool-{import.meta.env.VITE_APP_VERSION || 'dev'}-linux-arm64</code></td></tr>
-                <tr><td>Windows (x86_64)</td><td><code>perfmon-tool-{import.meta.env.VITE_APP_VERSION || 'dev'}-windows-amd64.exe</code></td></tr>
-                <tr><td>Windows (ARM64)</td><td><code>perfmon-tool-{import.meta.env.VITE_APP_VERSION || 'dev'}-windows-arm64.exe</code></td></tr>
+                <tr><td>macOS (Intel)</td><td><code>perfmon-tool-{ver}-darwin-amd64</code></td></tr>
+                <tr><td>macOS (Apple Silicon)</td><td><code>perfmon-tool-{ver}-darwin-arm64</code></td></tr>
+                <tr><td>Linux (x86_64)</td><td><code>perfmon-tool-{ver}-linux-amd64</code></td></tr>
+                <tr><td>Linux (ARM64)</td><td><code>perfmon-tool-{ver}-linux-arm64</code></td></tr>
+                <tr><td>Windows (x86_64)</td><td><code>perfmon-tool-{ver}-windows-amd64.exe</code></td></tr>
+                <tr><td>Windows (ARM64)</td><td><code>perfmon-tool-{ver}-windows-arm64.exe</code></td></tr>
               </tbody>
             </table>
           </div>
         </ScrollReveal>
-      </section>
+      </div>
+    </section>
+  )
+}
 
-      <section className="commands-section">
-        <ScrollReveal><h2 className="section-title">Quick Start</h2></ScrollReveal>
-        <table className="cmd-table">
-          <thead><tr><th>Command</th><th>What it does</th></tr></thead>
-          <tbody>
-            {COMMANDS.map(([cmd, desc]) => (
-              <tr key={cmd}><td><code>{cmd}</code></td><td>{desc}</td></tr>
-            ))}
-          </tbody>
-        </table>
-      </section>
+/* ─── Quick Start ───────────────────────────────────────── */
 
-      <section className="usage-section">
+function QuickStart() {
+  return (
+    <section className="commands-section">
+      <div className="container">
+        <ScrollReveal>
+          <h2 className="section-title">Quick Start</h2>
+          <p className="section-subtitle">Common commands to get you going.</p>
+        </ScrollReveal>
+        <ScrollReveal delay={100}>
+          <table className="cmd-table">
+            <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+            <tbody>
+              {COMMANDS.map(([cmd, desc]) => (
+                <tr key={cmd}><td><code>{cmd}</code></td><td>{desc}</td></tr>
+              ))}
+            </tbody>
+          </table>
+        </ScrollReveal>
+      </div>
+    </section>
+  )
+}
+
+/* ─── Usage ─────────────────────────────────────────────── */
+
+function Usage() {
+  return (
+    <section className="usage-section">
+      <div className="container">
         <ScrollReveal>
           <h2 className="section-title">Usage</h2>
+          <p className="section-subtitle">Full documentation and reference.</p>
           <div className="usage-box">
-            <p>See the <a href="https://github.com/GAM3RG33K/perfmon-lite/blob/main/USAGE.md">full usage guide</a> on GitHub.</p>
+            <p>See the <a href="https://github.com/GAM3RG33K/perfmon-lite/blob/main/USAGE.md">full usage guide</a> on GitHub for detailed documentation.</p>
             <ul className="usage-list">
               <li>Interactive TUI keybindings and navigation</li>
-              <li>Exporting telemetry to JSON, Markdown, and HTML</li>
+              <li>Exporting telemetry to JSON, Markdown, HTML, and PDF</li>
               <li>Targeting devices and apps with <code>--device</code> and <code>--id</code></li>
-              <li>Environment variables for configuration</li>
+              <li>Environment variables and configuration</li>
               <li>Platform prerequisites and troubleshooting</li>
             </ul>
           </div>
         </ScrollReveal>
-      </section>
+      </div>
+    </section>
+  )
+}
 
-      <footer className="footer">
-        <p>Built with <a href="https://go.dev">Go</a>, <a href="https://github.com/charmbracelet/bubbletea">Bubble Tea</a>, and <a href="https://github.com/charmbracelet/lipgloss">Lipgloss</a>.</p>
-        <p><a href="https://github.com/GAM3RG33K/perfmon-lite">GitHub</a> · MIT License</p>
-      </footer>
+/* ─── Background Effects ────────────────────────────────── */
+
+function Floaters() {
+  const scrollY = useScrollY()
+  const mouse = useMousePos()
+  const symbols = ['</>', '{ }', '()', '[]', '#!', '=>', '/*', '*/', '&&', '||']
+  return (
+    <div className="floaters" aria-hidden="true">
+      {symbols.map((s, i) => {
+        const driftX = Math.sin(scrollY * 0.001 + i) * 20 + (mouse.x - 0.5) * 40 * (1 + (i % 3) * 0.5)
+        const driftY = Math.cos(scrollY * 0.0008 + i * 1.5) * 15
+        return (
+          <span key={i} className="floater" style={{
+            left: `${(i % 5) * 20 + 5}%`,
+            top: `${i * 15 + 10}%`,
+            transform: `translate(${driftX}px, ${driftY}px)`,
+            opacity: 0.04 + (i % 3) * 0.02,
+            fontSize: `${12 + (i % 4) * 4}px`,
+          }}>{s}</span>
+        )
+      })}
+    </div>
+  )
+}
+
+/* ─── Footer ────────────────────────────────────────────── */
+
+function Footer() {
+  return (
+    <footer className="footer">
+      <p>Built with <a href="https://go.dev">Go</a>, <a href="https://github.com/charmbracelet/bubbletea">Bubble Tea</a>, and <a href="https://github.com/charmbracelet/lipgloss">Lipgloss</a>.</p>
+      <p><a href="https://github.com/GAM3RG33K/perfmon-lite">GitHub</a> · MIT License</p>
+    </footer>
+  )
+}
+
+/* ─── App ───────────────────────────────────────────────── */
+
+export default function App() {
+  const mouse = useMousePos()
+  const scrollY = useScrollY()
+
+  return (
+    <div className="app">
+      <div className="parallax-bg" style={{ transform: `translateY(${scrollY * 0.12}px)` }} />
+      <div className="bg-grid" />
+      <div className="bg-glow" style={{ transform: `translate(calc(-50% + ${(mouse.x - 0.5) * 20}px), ${(mouse.y - 0.5) * 20}px)` }} />
+      <Floaters />
+
+      <Nav />
+
+      <Hero />
+
+      <div className="terminal-wrapper" style={{ perspective: '900px' }}>
+        <LiveTerminal mouse={mouse} />
+      </div>
+
+      <HowItWorks />
+      <Features />
+      <Install />
+      <Download />
+      <QuickStart />
+      <Usage />
+      <Footer />
     </div>
   )
 }

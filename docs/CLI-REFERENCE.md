@@ -46,12 +46,12 @@ A blistering-fast, standalone, terminal-based mobile app profiler that provides 
 
 ## 3. Commands
 
-### 3.1 `perfmon devices`
+### 3.1 `perfmon-tool devices`
 
 List connected Android devices and booted iOS simulators, then exit.
 
 ```
-perfmon devices [flags]
+perfmon-tool devices [flags]
 ```
 
 **Flags:**
@@ -65,13 +65,13 @@ perfmon devices [flags]
 **Example output:**
 
 ```
-$ perfmon devices
+$ perfmon-tool devices
 DEVICE ID               NAME                            PLATFORM      TYPE
 ────────────────────────────────────────────────────────────────────────────
   emulator-5554         sdk_gphone16k_arm64             android       emulator
   F39098E7-...          iPhone 17 Pro                   ios           simulator
 
-$ perfmon devices --json --platform android
+$ perfmon-tool devices --json --platform android
 [
   {
     "device": {
@@ -87,13 +87,13 @@ $ perfmon devices --json --platform android
 
 ---
 
-### 3.2 `perfmon export` / `--export`
+### 3.2 `perfmon-tool export` / `--export`
 
 Export telemetry data to a file. Supports two modes:
 
 **Non-interactive CLI mode:**
 ```
-perfmon [--mock] --export <format> [--output <path>]
+perfmon-tool [--mock] --export <format> [--output <path>]
 ```
 This samples 10 data points (with simulated polling) and writes the report.
 
@@ -116,13 +116,13 @@ Press `e` (JSON), `Shift+E` (Markdown), or `Ctrl+E` (HTML) during a live session
 
 ```bash
 # Non-interactive export (CLI mode)
-perfmon --mock --export json
-perfmon --mock --export md --output ./reports/session-001
-perfmon --mock --export html --output ./reports/perf-report
-perfmon --device emulator-5554 --id in.thetatva.tatva --export json
+perfmon-tool --mock --export json
+perfmon-tool --mock --export md --output ./reports/session-001
+perfmon-tool --mock --export html --output ./reports/perf-report
+perfmon-tool --device emulator-5554 --id in.thetatva.tatva --export json
 
 # Interactive mode (press e/E/Ctrl+E inside TUI)
-perfmon
+perfmon-tool
 ```
 
 **Generated files:**
@@ -138,12 +138,12 @@ perfmon
 
 ---
 
-### 3.3 `perfmon version`
+### 3.3 `perfmon-tool version`
 
 Print version information.
 
 ```
-perfmon version [flags]
+perfmon-tool version [flags]
 ```
 
 **Flags:**
@@ -156,7 +156,7 @@ perfmon version [flags]
 
 ## 4. Interactive TUI Keybindings
 
-When running `perfmon` without a command (or with `--mock`), the interactive TUI starts. The following keybindings are available:
+When running `perfmon-tool` without a command (or with `--mock`), the interactive TUI starts. The following keybindings are available:
 
 | Key | Action |
 |-----|--------|

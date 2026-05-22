@@ -58,10 +58,10 @@ func main() {
 	flag.Usage = func() {
 		fmt.Fprintf(os.Stderr, "perfmon-tool v%s (%s) — Mobile Performance Monitor & Profiler\n\n", version, commit)
 		fmt.Fprintf(os.Stderr, "Usage:\n")
-		fmt.Fprintf(os.Stderr, "  perfmon [flags]\n")
-		fmt.Fprintf(os.Stderr, "  perfmon devices [flags]\n")
-		fmt.Fprintf(os.Stderr, "  perfmon uninstall\n")
-		fmt.Fprintf(os.Stderr, "  perfmon update\n")
+		fmt.Fprintf(os.Stderr, "  perfmon-tool [flags]\n")
+		fmt.Fprintf(os.Stderr, "  perfmon-tool devices [flags]\n")
+		fmt.Fprintf(os.Stderr, "  perfmon-tool uninstall\n")
+		fmt.Fprintf(os.Stderr, "  perfmon-tool update\n")
 		fmt.Fprintf(os.Stderr, "\nFlags:\n")
 		flag.PrintDefaults()
 	}
@@ -126,7 +126,7 @@ func main() {
 
 	if provider == nil {
 		fmt.Fprintf(os.Stderr, "No platform provider could be configured.\n")
-		fmt.Fprintf(os.Stderr, "Use --mock for development:  perfmon --mock\n")
+		fmt.Fprintf(os.Stderr, "Use --mock for development:  perfmon-tool --mock\n")
 		os.Exit(exitToolError)
 	}
 
@@ -301,7 +301,7 @@ func hintInstallXcode() string {
     macOS (CLI tools):  xcode-select --install
     Verify:             xcrun simctl list
   ────────────────────────────────────────────────────────
-  Or run with --mock for development:  perfmon --mock
+  Or run with --mock for development:  perfmon-tool --mock
 `
 }
 
@@ -450,7 +450,7 @@ func autoDetectProvider(deviceID, appID string, verbose bool) (
 	// Device was specified but not found on any platform
 	if deviceID != "" {
 		fmt.Fprintf(os.Stderr, "Device %q not found on any platform.\n", deviceID)
-		fmt.Fprintf(os.Stderr, "Use --mock for development:  perfmon --mock\n")
+		fmt.Fprintf(os.Stderr, "Use --mock for development:  perfmon-tool --mock\n")
 		os.Exit(exitDeviceError)
 	}
 
@@ -492,7 +492,7 @@ func autoDetectProvider(deviceID, appID string, verbose bool) (
 	}
 
 	fmt.Fprintf(os.Stderr, "No platform provider could be configured.\n")
-	fmt.Fprintf(os.Stderr, "Use --mock for development:  perfmon --mock\n")
+	fmt.Fprintf(os.Stderr, "Use --mock for development:  perfmon-tool --mock\n")
 	os.Exit(exitToolError)
 	return
 }
