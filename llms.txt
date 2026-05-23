@@ -1,0 +1,52 @@
+# perfmon-lite
+
+> Terminal-based mobile app profiler for Android and iOS. Go + Bubble Tea + Lipgloss.
+
+Real-time CPU, memory, and thread telemetry with btop-style block area charts. Auto-discovers connected devices (adb + xcrun), maps running processes, samples metrics at configurable intervals, and exports to JSON/Markdown/HTML/PDF. Single ~5.5MB static binary, zero runtime dependencies.
+
+## Key Files
+
+- [cmd/perfmon/main.go](cmd/perfmon/main.go): Entry point, CLI flags (`flag` package), TUI boot sequence
+- [internal/engine/engine.go](internal/engine/engine.go): Telemetry loop, ring buffer (300 samples, thread-safe), tick dispatch
+- [internal/engine/types.go](internal/engine/types.go): Domain types: Device, AppProcess, TelemetrySnapshot, MetricsSummary
+- [internal/engine/framework.go](internal/engine/framework.go): Interfaces: DeviceDiscovery, ProcessMapper, TelemetryProvider, LogCapturer
+- [internal/tui/model.go](internal/tui/model.go): Bubble Tea state machine (~929 lines), tab management, keybindings, export modal
+- [internal/tui/views/dashboard.go](internal/tui/views/dashboard.go): Telemetry dashboard with CPU + memory block area charts
+- [internal/tui/views/target_selector.go](internal/tui/views/target_selector.go): Device and process picker
+- [internal/tui/views/logs.go](internal/tui/views/logs.go): System log viewer (logcat / log stream)
+- [internal/chart/chart.go](internal/chart/chart.go): Btop-style block area chart renderer with Catmull-Rom smoothing
+- [internal/platform/android/provider.go](internal/platform/android/provider.go): ADB-based device discovery, process mapping, telemetry, persistent shell pipe
+- [internal/platform/ios/provider.go](internal/platform/ios/provider.go): xcrun-based provider (simctl, devicectl, launchctl)
+- [internal/platform/mock/mock.go](internal/platform/mock/mock.go): Deterministic sinusoidal mock data for --mock mode
+- [internal/export/export.go](internal/export/export.go): Format dispatcher (JSON/MD/HTML/PDF)
+- [internal/config/config.go](internal/config/config.go): Central config struct with env var + ldflags support
+- [internal/telemetry/telemetry.go](internal/telemetry/telemetry.go): Anonymous usage telemetry (opt-out, non-blocking)
+- [web/src/App.jsx](web/src/App.jsx): React landing page (Vite 6 + React 19), deployed to GitHub Pages
+
+## Build & Test
+
+```bash
+make build          # Build the binary
+make mock           # Run with simulated data
+make test           # Full test suite with -race (186 tests across 6 packages)
+make test-adb       # Android integration tests (requires adb + emulator)
+make cross-build    # 6 platform binaries (linux/darwin/windows x amd64/arm64)
+make run            # Build + run
+```
+
+## Documentation
+
+- [README.md](README.md): Project overview, quick start, feature table
+- [USAGE.md](USAGE.md): Complete install, usage, configuration
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): System topology, data flow
+- [docs/CLI-REFERENCE.md](docs/CLI-REFERENCE.md): Flag reference, exit codes
+- [docs/PRD.md](PRD.md): Product requirements
+- [docs/plans/PUBLIC-BETA-RELEASE.md](docs/plans/PUBLIC-BETA-RELEASE.md): Release plan
+- [docs/BRAND.md](docs/BRAND.md): Brand guidelines
+
+## Optional
+
+- [Makefile](Makefile): All build/test/release targets
+- [.github/workflows/ci.yml](.github/workflows/ci.yml): CI/CD pipeline (6 jobs: build, cross-build, adb-integration, release, deploy-web)
+- [.goreleaser.yml](.goreleaser.yml): GoReleaser v2 config with prerelease auto-detection
+- [scripts/](scripts/): Cross-platform install/update/uninstall scripts (bash + powershell)

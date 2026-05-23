@@ -1,0 +1,25 @@
+# perfmon — Mobile Performance Profiler
+
+> Blistering-fast, terminal-based mobile app profiling. Real-time CPU, memory, and thread telemetry for Android and iOS — right in your terminal.
+
+perfmon is a TUI tool built with Go and Bubble Tea that replaces heavy IDEs like Xcode Instruments and Android Studio Profiler for quick performance monitoring. It auto-discovers devices, maps running processes, samples CPU/memory/threads at configurable intervals, and exports to JSON, Markdown, HTML, and PDF.
+
+## Quick Start
+
+- [Install perfmon](https://perfmon.qzz.io): One-liner curl/powershell install instructions
+- [GitHub Repository](https://github.com/GAM3RG33K/perfmon-lite): Source code, issues, releases
+- [Usage Guide](https://github.com/GAM3RG33K/perfmon-lite/blob/main/USAGE.md): Complete CLI reference and keybindings
+- [GitHub Releases](https://github.com/GAM3RG33K/perfmon-lite/releases): Binary downloads for all platforms
+
+## Documentation
+
+- [Architecture](https://github.com/GAM3RG33K/perfmon-lite/blob/main/docs/ARCHITECTURE.md): System topology and module breakdown
+- [CLI Reference](https://github.com/GAM3RG33K/perfmon-lite/blob/main/docs/CLI-REFERENCE.md): Full flag reference and exit codes
+- [PRD](https://github.com/GAM3RG33K/perfmon-lite/blob/main/PRD.md): Product requirements and specs
+- [Brand Guidelines](https://github.com/GAM3RG33K/perfmon-lite/blob/main/docs/BRAND.md): Logo, colors, typography
+
+## Optional
+
+- [Change log](https://github.com/GAM3RG33K/perfmon-lite/releases): Release history and version notes
+- [Contributing Guide](https://github.com/GAM3RG33K/perfmon-lite/blob/main/.github/CONTRIBUTING.md): How to contribute
+- [License](https://github.com/GAM3RG33K/perfmon-lite/blob/main/LICENSE): MIT
