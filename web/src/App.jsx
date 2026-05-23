@@ -565,7 +565,7 @@ function Footer() {
   return (
     <footer className="footer">
       <p>Built with <a href="https://go.dev">Go</a>, <a href="https://github.com/charmbracelet/bubbletea">Bubble Tea</a>, and <a href="https://github.com/charmbracelet/lipgloss">Lipgloss</a>.</p>
-      <p><a href="https://github.com/GAM3RG33K/perfmon-lite">GitHub</a> · MIT License</p>
+      <p><a href="https://github.com/GAM3RG33K/perfmon-lite">GitHub</a> · <a href="/privacy.html">Privacy</a> · MIT License</p>
     </footer>
   )
 }

@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Privacy Policy — perfmon</title>
+  <meta name="description" content="Privacy policy for perfmon — the terminal-based mobile app profiler." />
+  <meta name="robots" content="noindex" />
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --bg: #06060c;
+      --surface: #0d0d18;
+      --border: #1a1a2e;
+      --cyan: #00ffff;
+      --fg: #c8c8d8;
+      --dim: #6a6a88;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', 'SF Mono', monospace;
+    }
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--fg);
+      line-height: 1.7;
+      padding: 48px 24px;
+    }
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+    h1 {
+      color: #fff;
+      font-size: 28px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      letter-spacing: -0.02em;
+    }
+    .last-updated {
+      color: var(--dim);
+      font-size: 13px;
+      margin-bottom: 32px;
+    }
+    h2 {
+      color: var(--cyan);
+      font-size: 18px;
+      font-weight: 600;
+      margin-top: 32px;
+      margin-bottom: 12px;
+    }
+    p, li {
+      font-size: 14px;
+      color: var(--fg);
+      margin-bottom: 12px;
+    }
+    ul {
+      padding-left: 20px;
+      margin-bottom: 16px;
+    }
+    li { margin-bottom: 6px; }
+    strong { color: #fff; }
+    code {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--cyan);
+      background: rgba(0,255,255,0.06);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+    a { color: var(--cyan); text-decoration: none; }
+    a:hover { color: #fff; }
+    hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 32px 0;
+    }
+    .back-link {
+      display: inline-block;
+      margin-bottom: 32px;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <a href="/" class="back-link">&larr; Back to perfmon</a>
+    <h1>Privacy Policy</h1>
+    <p class="last-updated">Last updated: May 23, 2026</p>
+
+    <h2>Overview</h2>
+    <p>
+      perfmon ("we", "our", or "the project") is an open-source, terminal-based mobile app profiling tool.
+      We are committed to protecting your privacy. This policy explains what data we collect, how we use it,
+      and your rights.
+    </p>
+
+    <h2>1. Data We Collect</h2>
+
+    <h3>1.1 Anonymous Usage Telemetry (CLI tool)</h3>
+    <p>
+      The perfmon CLI tool includes an optional, anonymous telemetry system that is <strong>disabled by default</strong>.
+      It only activates when the tool is built with a telemetry endpoint configured. When active, it collects:
+    </p>
+    <ul>
+      <li><strong>Install event</strong> — sent once on first run</li>
+      <li><strong>Daily heartbeat</strong> — sent once per 24 hours when the tool is used</li>
+      <li><strong>Platform</strong> — operating system and CPU architecture (e.g., darwin/arm64)</li>
+      <li><strong>Version</strong> — the perfmon version in use</li>
+      <li><strong>Channel</strong> — the release channel (dev/beta/stable)</li>
+    </ul>
+    <p><strong>We do NOT collect:</strong></p>
+    <ul>
+      <li>Package names, app names, or process IDs being monitored</li>
+      <li>File paths, usernames, hostnames, or any personally identifiable information</li>
+      <li>Log contents, crash stack traces, or telemetry measurement data</li>
+      <li>IP addresses (beyond standard HTTP request handling)</li>
+    </ul>
+
+    <h3>1.2 Opt-Out</h3>
+    <p>
+      Telemetry is fully opt-out. Set the environment variable <code>PERFMON_NO_TELEMETRY=1</code>
+      to disable it entirely. If telemetry is enabled, all requests are non-blocking with a 3-second
+      timeout and never interfere with the tool's operation.
+    </p>
+
+    <h3>1.3 Website (perfmon.qzz.io)</h3>
+    <p>
+      The perfmon website is a static site hosted on GitHub Pages. It currently:
+    </p>
+    <ul>
+      <li>Does <strong>not</strong> use cookies</li>
+      <li>Does <strong>not</strong> include tracking scripts or analytics</li>
+      <li>Does <strong>not</strong> store any personal data</li>
+      <li>Does <strong>not</strong> use any third-party tracking services</li>
+    </ul>
+    <p>
+      GitHub Pages may collect standard server logs (IP address, browser user agent, requested page)
+      as part of normal operation. These logs are subject to
+      <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub's Privacy Statement</a>.
+    </p>
+
+    <h2>2. How We Use Data</h2>
+    <p>The limited telemetry data we collect is used solely for:</p>
+    <ul>
+      <li>Understanding how many people use perfmon (install count)</li>
+      <li>Measuring daily active usage</li>
+      <li>Planning development priorities based on platform and version distribution</li>
+    </ul>
+
+    <h2>3. Data Storage and Retention</h2>
+    <p>
+      Telemetry data is sent via HTTP POST to a configurable endpoint. The machine identifier
+      is a randomly generated 16-byte hex string stored in <code>~/.perfmon/telemetry_id</code>.
+      This ID cannot be linked to your identity. Data is retained for the lifetime of the project.
+    </p>
+
+    <h2>4. Your Rights (GDPR)</h2>
+    <p>If you are in the European Economic Area, you have the following rights:</p>
+    <ul>
+      <li><strong>Right to be informed</strong> — this policy provides that information</li>
+      <li><strong>Right to opt out</strong> — set <code>PERFMON_NO_TELEMETRY=1</code></li>
+      <li><strong>Right to erasure</strong> — delete <code>~/.perfmon/</code> to remove your local machine ID</li>
+      <li><strong>Right to object</strong> — you can stop using perfmon at any time</li>
+    </ul>
+
+    <h2>5. California Privacy Rights (CCPA)</h2>
+    <p>
+      Under the California Consumer Privacy Act, California residents have the right to:
+    </p>
+    <ul>
+      <li>Know what personal information is collected</li>
+      <li>Know whether personal information is sold or disclosed (we do not sell any data)</li>
+      <li>Opt out of the sale of personal information (not applicable)</li>
+      <li>Request deletion of personal information</li>
+    </ul>
+
+    <h2>6. Third-Party Services</h2>
+    <ul>
+      <li><strong>GitHub</strong> — source code hosting, release distribution, and website hosting (GitHub Pages). Subject to <a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub's Privacy Statement</a>.</li>
+      <li><strong>Cloudflare</strong> — DNS and CDN for the perfmon domain. Subject to <a href="https://www.cloudflare.com/privacypolicy/">Cloudflare's Privacy Policy</a>.</li>
+      <li><strong>Google Fonts</strong> — the website loads fonts from Google Fonts API. Subject to <a href="https://policies.google.com/privacy">Google's Privacy Policy</a>.</li>
+    </ul>
+
+    <h2>7. Open Source</h2>
+    <p>
+      perfmon is open-source under the MIT License. The full source code is available on
+      <a href="https://github.com/GAM3RG33K/perfmon-lite">GitHub</a>,
+      allowing anyone to verify exactly what data is collected and how it is transmitted.
+    </p>
+
+    <h2>8. Contact</h2>
+    <p>
+      For questions about this privacy policy, please open an issue on the
+      <a href="https://github.com/GAM3RG33K/perfmon-lite/issues">GitHub repository</a>.
+    </p>
+
+    <hr />
+    <p style="color: var(--dim); font-size: 12px;">
+      perfmon — MIT License. Built with Go, Bubble Tea, and Lipgloss.
+    </p>
+  </div>
+</body>
+</html>
