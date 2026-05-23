@@ -12,7 +12,6 @@ var (
 	_buildInstallURL   string
 	_buildSchemaURL    string
 	_buildDefaultChan  string
-	_buildTelemetryURL string
 )
 
 var (
@@ -50,4 +49,4 @@ func BaseURL() string        { return value("PERFMON_BASE_URL", _buildBaseURL, _
 func InstallURL() string     { return value("PERFMON_INSTALL_URL", _buildInstallURL, _defaultInstallURL) }
 func SchemaURL() string      { return value("PERFMON_SCHEMA_URL", _buildSchemaURL, _defaultSchemaURL) }
 func DefaultChannel() string { return value("PERFMON_DEFAULT_CHANNEL", _buildDefaultChan, _defaultDefaultChan) }
-func TelemetryURL() string   { return value("PERFMON_TELEMETRY_URL", _buildTelemetryURL, "") }
+

@@ -24,9 +24,6 @@ func TestDefaults(t *testing.T) {
 	if got := DefaultChannel(); got != "dev" {
 		t.Errorf("DefaultChannel() = %q, want dev", got)
 	}
-	if got := TelemetryURL(); got != "" {
-		t.Errorf("TelemetryURL() = %q, want empty", got)
-	}
 }
 
 func TestEnvOverride(t *testing.T) {

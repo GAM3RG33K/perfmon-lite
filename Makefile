@@ -13,7 +13,7 @@ help: ## Show this help
 		awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-20s\033[0m %s\n", $$1, $$2}'
 
 build: ## Build the binary
-	go build -o $(APP_NAME) -ldflags="-s -w -X main.version=$(VERSION) -X main.commit=$(COMMIT) -X github.com/GAM3RG33K/perfmon-lite/internal/config._buildRepoOwner=$(PERFMON_REPO_OWNER) -X github.com/GAM3RG33K/perfmon-lite/internal/config._buildRepoName=$(PERFMON_REPO_NAME) -X github.com/GAM3RG33K/perfmon-lite/internal/config._buildBaseURL=$(PERFMON_BASE_URL) -X github.com/GAM3RG33K/perfmon-lite/internal/config._buildInstallURL=$(PERFMON_INSTALL_URL) -X github.com/GAM3RG33K/perfmon-lite/internal/config._buildSchemaURL=$(PERFMON_SCHEMA_URL) -X github.com/GAM3RG33K/perfmon-lite/internal/config._buildDefaultChan=$(PERFMON_DEFAULT_CHANNEL) -X github.com/GAM3RG33K/perfmon-lite/internal/config._buildTelemetryURL=$(PERFMON_TELEMETRY_URL)" ./cmd/perfmon/
+	go build -o $(APP_NAME) -ldflags="-s -w -X main.version=$(VERSION) -X main.commit=$(COMMIT) -X github.com/GAM3RG33K/perfmon-lite/internal/config._buildRepoOwner=$(PERFMON_REPO_OWNER) -X github.com/GAM3RG33K/perfmon-lite/internal/config._buildRepoName=$(PERFMON_REPO_NAME) -X github.com/GAM3RG33K/perfmon-lite/internal/config._buildBaseURL=$(PERFMON_BASE_URL) -X github.com/GAM3RG33K/perfmon-lite/internal/config._buildInstallURL=$(PERFMON_INSTALL_URL) -X github.com/GAM3RG33K/perfmon-lite/internal/config._buildSchemaURL=$(PERFMON_SCHEMA_URL) -X github.com/GAM3RG33K/perfmon-lite/internal/config._buildDefaultChan=$(PERFMON_DEFAULT_CHANNEL)" ./cmd/perfmon/
 
 cross-build: ## Build binaries for all platforms (linux/darwin/windows x amd64/arm64)
 	@mkdir -p $(DIST_DIR)
