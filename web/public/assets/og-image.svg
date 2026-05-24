@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#06060c"/>
+      <stop offset="100%" stop-color="#0d0d18"/>
+    </linearGradient>
+    <linearGradient id="glow" x1="0.5" y1="0" x2="0.5" y2="1">
+      <stop offset="0%" stop-color="#00ffff" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#00ffff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="line" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#00ffff" stop-opacity="0.3"/>
+      <stop offset="50%" stop-color="#00ffff" stop-opacity="0.6"/>
+      <stop offset="100%" stop-color="#00ffff" stop-opacity="0.3"/>
+    </linearGradient>
+    <linearGradient id="cpu" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#00ffff" stop-opacity="0.15"/>
+      <stop offset="100%" stop-color="#00ffff" stop-opacity="0.6"/>
+    </linearGradient>
+    <linearGradient id="mem" x1="0" y1="1" x2="0" y2="0">
+      <stop offset="0%" stop-color="#a78bfa" stop-opacity="0.15"/>
+      <stop offset="100%" stop-color="#a78bfa" stop-opacity="0.6"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <rect width="1200" height="630" fill="url(#glow)"/>
+
+  <!-- Grid pattern -->
+  <g opacity="0.03">
+    <line x1="0" y1="0" x2="0" y2="630" stroke="#00ffff" stroke-width="1" transform="translate(200,0)"/>
+    <line x1="0" y1="0" x2="0" y2="630" stroke="#00ffff" stroke-width="1" transform="translate(400,0)"/>
+    <line x1="0" y1="0" x2="0" y2="630" stroke="#00ffff" stroke-width="1" transform="translate(600,0)"/>
+    <line x1="0" y1="0" x2="0" y2="630" stroke="#00ffff" stroke-width="1" transform="translate(800,0)"/>
+    <line x1="0" y1="0" x2="0" y2="630" stroke="#00ffff" stroke-width="1" transform="translate(1000,0)"/>
+    <line x1="0" y1="0" x2="0" y2="630" stroke="#00ffff" stroke-width="1" transform="translate(1200,0)"/>
+    <line x1="0" y1="0" x2="1200" y2="0" stroke="#00ffff" stroke-width="1" transform="translate(0,105)"/>
+    <line x1="0" y1="0" x2="1200" y2="0" stroke="#00ffff" stroke-width="1" transform="translate(0,210)"/>
+    <line x1="0" y1="0" x2="1200" y2="0" stroke="#00ffff" stroke-width="1" transform="translate(0,315)"/>
+    <line x1="0" y1="0" x2="1200" y2="0" stroke="#00ffff" stroke-width="1" transform="translate(0,420)"/>
+    <line x1="0" y1="0" x2="1200" y2="0" stroke="#00ffff" stroke-width="1" transform="translate(0,525)"/>
+    <line x1="0" y1="0" x2="1200" y2="0" stroke="#00ffff" stroke-width="1" transform="translate(0,630)"/>
+  </g>
+
+  <!-- Terminal window frame -->
+  <rect x="80" y="80" width="400" height="280" rx="12" fill="#0d0d18" stroke="#1a1a2e" stroke-width="1.5"/>
+  <!-- Terminal dots -->
+  <circle cx="108" cy="108" r="6" fill="#ff5f57"/>
+  <circle cx="130" cy="108" r="6" fill="#ffbd2e"/>
+  <circle cx="152" cy="108" r="6" fill="#28c840"/>
+  <text x="180" y="114" font-family="'Courier New', monospace" font-size="11" fill="#6a6a88">perfmon-tool — live profiling</text>
+
+  <!-- Terminal content -->
+  <text x="100" y="148" font-family="'Courier New', monospace" font-size="11" fill="#00ffff">┌─────────────────────────────────────────┐</text>
+  <text x="100" y="168" font-family="'Courier New', monospace" font-size="11" fill="#c8c8d8">│ perfmon-tool v1.0.0  [MOCK]</text>
+  <text x="100" y="188" font-family="'Courier New', monospace" font-size="11" fill="#c8c8d8">│ Target: Pixel 8  App: com.example</text>
+  <text x="100" y="208" font-family="'Courier New', monospace" font-size="11" fill="#6a6a88">│ ─────────────────────────────────────────</text>
+  <text x="100" y="228" font-family="'Courier New', monospace" font-size="11" fill="#00ffff">│ [Dashboard]  [System Logs]</text>
+  <text x="100" y="248" font-family="'Courier New', monospace" font-size="11" fill="#6a6a88">│ ─────────────────────────────────────────</text>
+  <text x="100" y="268" font-family="'Courier New', monospace" font-size="11" fill="#00ff88">│ Status: ● CPU: 42.3%  RAM: 1.2 GB</text>
+
+  <!-- CPU chart bars -->
+  <text x="100" y="298" font-family="'Courier New', monospace" font-size="11" fill="#7dd3fc">│ CPU Utilization  42.3%  ██████░░░░</text>
+  <g fill="url(#cpu)">
+    <rect x="100" y="310" width="14" height="40" rx="2"/>
+    <rect x="120" y="300" width="14" height="50" rx="2"/>
+    <rect x="140" y="320" width="14" height="30" rx="2"/>
+    <rect x="160" y="290" width="14" height="60" rx="2"/>
+    <rect x="180" y="280" width="14" height="70" rx="2"/>
+    <rect x="200" y="310" width="14" height="40" rx="2"/>
+    <rect x="220" y="270" width="14" height="80" rx="2"/>
+    <rect x="240" y="260" width="14" height="90" rx="2"/>
+    <rect x="260" y="280" width="14" height="70" rx="2"/>
+    <rect x="280" y="290" width="14" height="60" rx="2"/>
+    <rect x="300" y="300" width="14" height="50" rx="2"/>
+    <rect x="320" y="310" width="14" height="40" rx="2"/>
+  </g>
+  <text x="100" y="368" font-family="'Courier New', monospace" font-size="11" fill="#6a6a88">│ 60s ago                     now (%)</text>
+
+  <text x="100" y="398" font-family="'Courier New', monospace" font-size="11" fill="#c4b5fd">│ Memory  215 MB  ██░░░░░░░░</text>
+  <g fill="url(#mem)">
+    <rect x="100" y="410" width="14" height="25" rx="2"/>
+    <rect x="120" y="400" width="14" height="35" rx="2"/>
+    <rect x="140" y="415" width="14" height="20" rx="2"/>
+    <rect x="160" y="395" width="14" height="40" rx="2"/>
+    <rect x="180" y="405" width="14" height="30" rx="2"/>
+    <rect x="200" y="410" width="14" height="25" rx="2"/>
+    <rect x="220" y="390" width="14" height="45" rx="2"/>
+    <rect x="240" y="400" width="14" height="35" rx="2"/>
+    <rect x="260" y="395" width="14" height="40" rx="2"/>
+    <rect x="280" y="405" width="14" height="30" rx="2"/>
+    <rect x="300" y="410" width="14" height="25" rx="2"/>
+    <rect x="320" y="415" width="14" height="20" rx="2"/>
+  </g>
+
+  <!-- Right side: Brand -->
+  <g transform="translate(560, 180)">
+    <image href="/assets/logo.svg" width="80" height="80" opacity="0.9"/>
+    <text x="100" y="50" font-family="'Inter', -apple-system, sans-serif" font-size="56" font-weight="800" fill="#ffffff" letter-spacing="-2">perfmon</text>
+    <line x1="0" y1="80" x2="400" y2="80" stroke="url(#line)" stroke-width="1.5"/>
+    <text x="0" y="120" font-family="'Inter', -apple-system, sans-serif" font-size="22" fill="#c8c8d8" font-weight="500">Blistering-Fast Mobile App Profiler</text>
+    <text x="0" y="155" font-family="'Inter', -apple-system, sans-serif" font-size="16" fill="#6a6a88">Real-time CPU, memory &amp; thread telemetry</text>
+    <text x="0" y="180" font-family="'Inter', -apple-system, sans-serif" font-size="16" fill="#6a6a88">for Android and iOS — right in your terminal.</text>
+
+    <!-- Features -->
+    <g transform="translate(0, 220)">
+      <rect x="0" y="0" width="180" height="48" rx="8" fill="#111122" stroke="#1a1a2e" stroke-width="1"/>
+      <text x="14" y="30" font-family="'Inter', sans-serif" font-size="13" fill="#00ffff" font-weight="600">5.5MB binary</text>
+      <rect x="196" y="0" width="180" height="48" rx="8" fill="#111122" stroke="#1a1a2e" stroke-width="1"/>
+      <text x="210" y="30" font-family="'Inter', sans-serif" font-size="13" fill="#00ffff" font-weight="600">Zero deps</text>
+    </g>
+    <g transform="translate(0, 260)">
+      <rect x="0" y="0" width="180" height="48" rx="8" fill="#111122" stroke="#1a1a2e" stroke-width="1"/>
+      <text x="14" y="30" font-family="'Inter', sans-serif" font-size="13" fill="#00ffff" font-weight="600">Android &amp; iOS</text>
+      <rect x="196" y="0" width="180" height="48" rx="8" fill="#111122" stroke="#1a1a2e" stroke-width="1"/>
+      <text x="210" y="30" font-family="'Inter', sans-serif" font-size="13" fill="#00ffff" font-weight="600">Export to PDF/HTML</text>
+    </g>
+  </g>
+
+  <!-- Bottom bar -->
+  <rect x="0" y="580" width="1200" height="50" fill="#0d0d18" opacity="0.8"/>
+  <line x1="0" y1="580" x2="1200" y2="580" stroke="url(#line)" stroke-width="1"/>
+  <text x="80" y="610" font-family="'Inter', sans-serif" font-size="13" fill="#6a6a88">perfmon.qzz.io</text>
+  <text x="1070" y="610" font-family="'Inter', sans-serif" font-size="13" fill="#6a6a88">MIT License</text>
+</svg>
