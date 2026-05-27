@@ -1,0 +1,28 @@
+# Auto-detect text files and normalize line endings
+* text=auto eol=lf
+
+# Go sources
+*.go text diff=golang
+
+# JavaScript / TypeScript / CSS / HTML
+*.{js,ts,jsx,tsx,css,html,json} text
+
+# YAML / Markdown / Shell
+*.{yml,yaml,md,sh,bash,zsh} text
+
+# Lockfiles — mark as generated for linguist stats
+go.sum linguist-generated=true
+web/package-lock.json linguist-generated=true
+
+# Binary files — keep as-is
+*.{png,jpg,jpeg,gif,ico,svg,pdf,exe,dll,so,dylib} binary
+
+# Editor files
+.gitattributes text
+.gitignore text
+.pre-commit-config.yaml text
+.gitleaks.toml text
+.goreleaser.yml text
+
+# OS-specific
+*.ps1 text eol=crlf

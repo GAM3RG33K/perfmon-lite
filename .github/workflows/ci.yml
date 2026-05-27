@@ -17,21 +17,34 @@ env:
   GORELEASER_NAME: perfmon-lite
 
 jobs:
-  # ─── Build, Vet & Unit Tests ──────────────────────────────────────────
+  # ─── Security Scan, Build, Vet & Unit Tests ─────────────────────────────
   build-and-test:
     name: Build & Test
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@900f2210b1d28bbbd0bd22d17926b9e224e8f231 # v4
 
       - name: Setup Go
-        uses: actions/setup-go@v5
+        uses: actions/setup-go@78961f6f84d799cd858575bb931c3e51d3b13290 # v5
         with:
           go-version: ${{ env.GO_VERSION }}
           cache: true
 
+      # ── Supply Chain Security Checks ──
+      - name: Secret scan (gitleaks)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Verify Go module integrity
+        run: go mod verify
+
+      - name: Check for vulnerable Go dependencies
+        run: go vet -vulncheck ./...
+
+      # ── Build & Tests ──
       - name: Build
         run: go build -o perfmon -ldflags="-s -w" ./cmd/perfmon/
 
@@ -62,7 +75,7 @@ jobs:
           echo "Binary smoke test OK"
 
       - name: Upload binary (linux/amd64)
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v4
         if: github.ref == 'refs/heads/main'
         with:
           name: perfmon-linux-amd64
@@ -83,10 +96,10 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@900f2210b1d28bbbd0bd22d17926b9e224e8f231 # v4
 
       - name: Setup Go
-        uses: actions/setup-go@v5
+        uses: actions/setup-go@78961f6f84d799cd858575bb931c3e51d3b13290 # v5
         with:
           go-version: ${{ env.GO_VERSION }}
           cache: true
@@ -101,7 +114,7 @@ jobs:
           ls -lh perfmon-${{ matrix.goos }}-${{ matrix.goarch }}$ext
 
       - name: Upload binary
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v4
         if: github.ref == 'refs/heads/main'
         with:
           name: perfmon-${{ matrix.goos }}-${{ matrix.goarch }}
@@ -124,10 +137,10 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@900f2210b1d28bbbd0bd22d17926b9e224e8f231 # v4
 
       - name: Setup Go
-        uses: actions/setup-go@v5
+        uses: actions/setup-go@78961f6f84d799cd858575bb931c3e51d3b13290 # v5
         with:
           go-version: ${{ env.GO_VERSION }}
           cache: true
@@ -140,9 +153,6 @@ jobs:
           sudo udevadm trigger --name-match=kvm
           ls -la /dev/kvm
 
-      # Pin the Android SDK root to the pre-installed location so the emulator
-      # action uses the existing SDK instead of downloading fresh copies via
-      # sdkmanager (which may extract platform-tools without +x permissions).
       - name: Configure Android SDK
         run: |
           SDK_ROOT="/usr/local/lib/android/sdk"
@@ -176,7 +186,7 @@ jobs:
           command -v adb && adb --version || echo "adb not in PATH yet"
 
       - name: ADB Integration Tests (with emulator)
-        uses: reactivecircus/android-emulator-runner@v2
+        uses: reactivecircus/android-emulator-runner@ae2c4d7c48a437c688cfa02c854449e9a99b7950 # v2
         with:
           api-level: ${{ matrix.api-level }}
           target: ${{ matrix.target }}
@@ -197,21 +207,22 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      id-token: write # for sigstore keyless signing
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@900f2210b1d28bbbd0bd22d17926b9e224e8f231 # v4
         with:
           fetch-depth: 0
 
       - name: Setup Go
-        uses: actions/setup-go@v5
+        uses: actions/setup-go@78961f6f84d799cd858575bb931c3e51d3b13290 # v5
         with:
           go-version: ${{ env.GO_VERSION }}
           cache: true
 
       - name: Run GoReleaser
-        uses: goreleaser/goreleaser-action@v6
+        uses: goreleaser/goreleaser-action@5daf1e915a5f0af01ddbcd89a43b8061ff4f1a89 # v6
         with:
           version: '~> v2'
           args: release --clean
@@ -247,7 +258,7 @@ jobs:
       pages: write
       id-token: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@900f2210b1d28bbbd0bd22d17926b9e224e8f231 # v4
         with:
           fetch-depth: 0
 
@@ -260,20 +271,23 @@ jobs:
       - name: Generate CNAME
         run: echo "perfmon.qzz.io" > public/CNAME
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@ad1b57eb8159e2fd3cc753317dd4a4016287218f # v4
         with:
           node-version: 22
           cache: npm
           cache-dependency-path: ./web/package-lock.json
 
+      - name: Verify npm integrity
+        run: npm audit signatures
+
       - run: npm ci
       - run: npm run build
 
-      - uses: actions/configure-pages@v5
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v5
 
-      - uses: actions/upload-pages-artifact@v4
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v4
         with:
           path: web/dist
 
-      - uses: actions/deploy-pages@v4
+      - uses: actions/deploy-pages@cd2ce8fcbc39b97be8ca5fce6e763baed58fa128 # v4
         id: deployment

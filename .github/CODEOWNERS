@@ -2,9 +2,19 @@
 # Each entry requires maintainer review
 
 *.go                        @GAM3RG33K
+*.go.mod                    @GAM3RG33K
+*.go.sum                    @GAM3RG33K
 *.yml                       @GAM3RG33K
 *.yaml                      @GAM3RG33K
 scripts/*                   @GAM3RG33K
 Makefile                    @GAM3RG33K
 .github/workflows/*         @GAM3RG33K
 .goreleaser.yml             @GAM3RG33K
+.gitleaks.toml              @GAM3RG33K
+.pre-commit-config.yaml     @GAM3RG33K
+.gitattributes              @GAM3RG33K
+
+# Web frontend
+/web/                       @GAM3RG33K
+web/package.json            @GAM3RG33K
+web/package-lock.json       @GAM3RG33K

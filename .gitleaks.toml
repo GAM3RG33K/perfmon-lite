@@ -1,0 +1,49 @@
+# Gitleaks config for perfmon-lite
+# https://github.com/gitleaks/gitleaks
+
+title = "perfmon-lite secret scanning config"
+
+[extend]
+# Use the default gitleaks rules as base
+useDefault = true
+
+# Allow-list specific paths or patterns
+[allowlist]
+  description = "Known false positives for perfmon-lite"
+  paths = [
+    # GoReleaser test fixtures contain fake tokens
+    "(?i)testdata",
+    # Test mocks
+    "(?i)_test\\.go$",
+    # Vendor directory
+    "vendor/",
+    # Node modules (too noisy)
+    "node_modules/",
+    # Go module cache
+    "internal/platform/android/device_test.go",
+  ]
+
+  # Regex patterns to ignore
+  regexes = [
+    # GitHub example tokens in docs
+    "(?i)github_token.*example",
+    # Go module proxy URLs (not secrets)
+    "proxy\\.golang\\.org",
+    # Version strings that look like tokens
+    "^v[0-9]+\\.[0-9]+\\.[0-9]+",
+    # Hex-encoded identifiers that aren't secrets
+    "^[0-9a-f]{7,8}$",
+    # Git SHAs in documentation
+    "^[0-9a-f]{40}$",
+  ]
+
+  # Specific stopwords to ignore
+  stopwords = [
+    "token",
+    "secret",
+    "password",
+    "key",
+    "example",
+    "placeholder",
+    "changeme",
+  ]

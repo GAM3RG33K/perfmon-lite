@@ -1,0 +1,17 @@
+# markdownlint config for perfmon-lite
+default: true
+
+# Allow inline HTML (used in privacy policy)
+MD033: false
+
+# Allow multiple top-level headings (H1 can repeat in different sections)
+MD025: false
+
+# Allow long lines in code blocks and tables
+MD013:
+  line_length: 120
+  code_blocks: false
+  tables: false
+
+# Allow raw URLs without angle brackets
+MD034: false
