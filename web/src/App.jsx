@@ -3,20 +3,31 @@ import { miniGauge, renderAreaBlock } from './tuiChart'
 
 /* ─── Data ──────────────────────────────────────────────── */
 
+function IconLightning() { return <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> }
+function IconDevice() { return <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg> }
+function IconChart() { return <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg> }
+function IconPackage() { return <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M16.5 9.4 7.55 4.24"/><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.29 7 12 12 20.71 7"/><line x1="12" y1="22" x2="12" y2="12"/></svg> }
+function IconTarget() { return <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg> }
+function IconMinimal() { return <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 12h8"/></svg> }
+function IconDownload() { return <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> }
+function IconPlug() { return <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v5a6 6 0 0 1-12 0V8Z"/></svg> }
+function IconTrendUp() { return <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg> }
+function IconSave() { return <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg> }
+
 const FEATURES = [
-  { icon: '⚡', title: 'Instant Start', desc: 'Boot-to-profiling in under a second. No heavy SDKs or IDEs required.' },
-  { icon: '📱', title: 'Android & iOS', desc: 'One interface for both platforms. Auto-detect connected devices.' },
-  { icon: '📊', title: 'Live Charts', desc: 'Real-time CPU, memory, and thread telemetry with btop-style sparklines.' },
-  { icon: '📦', title: 'Export Anywhere', desc: 'JSON, Markdown, HTML, and PDF exports. Perfect for CI/CD pipelines.' },
-  { icon: '🔋', title: 'Zero Bloat', desc: 'Single 5.5MB binary. No runtime dependencies. Just download and run.' },
-  { icon: '🎯', title: 'Target by App', desc: 'Profile specific apps with --id. Debug vs Release build detection.' },
+  { icon: IconLightning, title: 'Instant Start', desc: 'Boot-to-profiling in under a second. No heavy SDKs or IDEs required.' },
+  { icon: IconDevice, title: 'Android & iOS', desc: 'One interface for both platforms. Auto-detect connected devices.' },
+  { icon: IconChart, title: 'Live Charts', desc: 'Real-time CPU, memory, and thread telemetry with btop-style sparklines.' },
+  { icon: IconPackage, title: 'Export Anywhere', desc: 'JSON, Markdown, HTML, and PDF exports. Perfect for CI/CD pipelines.' },
+  { icon: IconMinimal, title: 'Zero Bloat', desc: 'Single 5.5MB binary. No runtime dependencies. Just download and run.' },
+  { icon: IconTarget, title: 'Target by App', desc: 'Profile specific apps with --id. Debug vs Release build detection.' },
 ]
 
 const HOW_STEPS = [
-  { icon: '📥', title: 'Install', desc: 'One command. Single binary. No dependencies.' },
-  { icon: '🔌', title: 'Connect', desc: 'Plug in your device or start a simulator.' },
-  { icon: '📈', title: 'Profile', desc: 'Watch real-time CPU, memory, and threads.' },
-  { icon: '💾', title: 'Export', desc: 'Save as JSON, HTML, Markdown, or PDF.' },
+  { icon: IconDownload, title: 'Install', desc: 'One command. Single binary. No dependencies.' },
+  { icon: IconPlug, title: 'Connect', desc: 'Plug in your device or start a simulator.' },
+  { icon: IconTrendUp, title: 'Profile', desc: 'Watch real-time CPU, memory, and threads.' },
+  { icon: IconSave, title: 'Export', desc: 'Save as JSON, HTML, Markdown, or PDF.' },
 ]
 
 const COMMANDS = [
@@ -139,6 +150,12 @@ function useChartHistory(metrics) {
   return series
 }
 
+/* ─── Section Divider ──────────────────────────────────── */
+
+function SectionDivider() {
+  return <div className="section-divider" />
+}
+
 /* ─── Utility Components ────────────────────────────────── */
 
 function ScrollReveal({ children, delay = 0, className = '' }) {
@@ -183,13 +200,9 @@ function Nav() {
         </a>
         <ul className="nav-links">
           <li><a href="#features">Features</a></li>
-          <li><a href="#install">Install</a></li>
           <li><a href="https://github.com/GAM3RG33K/perfmon-lite">GitHub</a></li>
-          <li>
-            <a href="#install" className="nav-cta">
-              Install
-            </a>
-          </li>
+          <li><a href="#install">Install</a></li>
+          
         </ul>
       </div>
     </nav>
@@ -204,7 +217,7 @@ const CHANNEL = VER.includes('-dev') ? 'Dev' : VER.includes('-beta') ? 'Beta' : 
 function Hero() {
   return (
     <header className="hero">
-      <div className="hero-badge">
+      <div className="hero-badge glitch">
         <span className="dot" />
         v{VER} · {CHANNEL}
       </div>
@@ -216,8 +229,14 @@ function Hero() {
         Blistering-fast, terminal-based mobile app profiling. Real-time CPU, memory, and thread telemetry for Android and iOS — right in your terminal.
       </p>
       <div className="cta-row">
-        <a href="#install" className="btn-primary">Install Now</a>
-        <a href="https://github.com/GAM3RG33K/perfmon-lite" className="btn-secondary">View on GitHub</a>
+        <a href="#install" className="btn-primary">
+          <span>Install Now</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </a>
+        <a href="https://github.com/GAM3RG33K/perfmon-lite" className="btn-secondary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+          <span>GitHub</span>
+        </a>
       </div>
     </header>
   )
@@ -323,15 +342,8 @@ function HowItWorks() {
           <p className="section-subtitle">From zero to profiling in under a minute.</p>
         </ScrollReveal>
         <div className="how-grid">
-          {HOW_STEPS.map((step, i) => (
-            <ScrollReveal key={step.title} delay={i * 80}>
-              <div className="how-step">
-                <span className="how-step-number">{i + 1}</span>
-                <span className="how-step-icon">{step.icon}</span>
-                <h3>{step.title}</h3>
-                <p>{step.desc}</p>
-              </div>
-            </ScrollReveal>
+          {HOW_STEPS.map((f, i) => (
+            <FeatureCard key={f.title} {...f} delay={i * 60} />
           ))}
         </div>
       </div>
@@ -340,6 +352,27 @@ function HowItWorks() {
 }
 
 /* ─── Features ──────────────────────────────────────────── */
+
+function FeatureCard({ icon: Icon, title, desc, delay }) {
+  const ref = useRef(null)
+  const onMove = useCallback((e) => {
+    const rect = ref.current?.getBoundingClientRect()
+    if (!rect) return
+    const x = ((e.clientX - rect.left) / rect.width) * 100
+    const y = ((e.clientY - rect.top) / rect.height) * 100
+    ref.current?.style.setProperty('--mx', `${x}%`)
+    ref.current?.style.setProperty('--my', `${y}%`)
+  }, [])
+  return (
+    <ScrollReveal delay={delay}>
+      <div className="card" ref={ref} onMouseMove={onMove}>
+        <span className="card-icon"><Icon /></span>
+        <h3>{title}</h3>
+        <p>{desc}</p>
+      </div>
+    </ScrollReveal>
+  )
+}
 
 function Features() {
   return (
@@ -351,13 +384,7 @@ function Features() {
         </ScrollReveal>
         <div className="features-grid">
           {FEATURES.map((f, i) => (
-            <ScrollReveal key={f.title} delay={i * 60}>
-              <div className="card">
-                <span className="card-icon">{f.icon}</span>
-                <h3>{f.title}</h3>
-                <p>{f.desc}</p>
-              </div>
-            </ScrollReveal>
+            <FeatureCard key={f.title} {...f} delay={i * 60} />
           ))}
         </div>
       </div>
@@ -536,27 +563,94 @@ function Usage() {
 
 /* ─── Background Effects ────────────────────────────────── */
 
-function Floaters() {
-  const scrollY = useScrollY()
-  const mouse = useMousePos()
-  const symbols = ['</>', '{ }', '()', '[]', '#!', '=>', '/*', '*/', '&&', '||']
-  return (
-    <div className="floaters" aria-hidden="true">
-      {symbols.map((s, i) => {
-        const driftX = Math.sin(scrollY * 0.001 + i) * 20 + (mouse.x - 0.5) * 40 * (1 + (i % 3) * 0.5)
-        const driftY = Math.cos(scrollY * 0.0008 + i * 1.5) * 15
-        return (
-          <span key={i} className="floater" style={{
-            left: `${(i % 5) * 20 + 5}%`,
-            top: `${i * 15 + 10}%`,
-            transform: `translate(${driftX}px, ${driftY}px)`,
-            opacity: 0.04 + (i % 3) * 0.02,
-            fontSize: `${12 + (i % 4) * 4}px`,
-          }}>{s}</span>
-        )
-      })}
-    </div>
-  )
+function Particles() {
+  const canvasRef = useRef(null)
+
+  useEffect(() => {
+    const canvas = canvasRef.current
+    if (!canvas) return
+    const ctx = canvas.getContext('2d')
+    let animId
+
+    function resize() {
+      canvas.width = window.innerWidth
+      canvas.height = window.innerHeight
+    }
+    resize()
+    window.addEventListener('resize', resize)
+
+    const NUM = 80
+    const particles = Array.from({ length: NUM }, () => ({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      vx: (Math.random() - 0.5) * 0.3,
+      vy: (Math.random() - 0.5) * 0.3,
+      r: 1 + Math.random() * 2,
+      a: 0.2 + Math.random() * 0.4,
+      hue: Math.random() > 0.5 ? 180 : 280,
+    }))
+
+    let mx = -1, my = -1
+
+    function onMouse(e) { mx = e.clientX; my = e.clientY }
+    function onLeave() { mx = -1; my = -1 }
+    window.addEventListener('mousemove', onMouse)
+    window.addEventListener('mouseleave', onLeave)
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height)
+
+      for (let i = 0; i < NUM; i++) {
+        const p = particles[i]
+        const dx = mx - p.x
+        const dy = my - p.y
+        const dist = Math.sqrt(dx * dx + dy * dy)
+        if (dist > 0 && dist < 120) {
+          const force = (120 - dist) / 120 * 0.5
+          p.vx -= (dx / dist) * force
+          p.vy -= (dy / dist) * force
+        }
+
+        p.x += p.vx
+        p.y += p.vy
+
+        if (p.x < 0) p.x = canvas.width
+        if (p.x > canvas.width) p.x = 0
+        if (p.y < 0) p.y = canvas.height
+        if (p.y > canvas.height) p.y = 0
+
+        ctx.beginPath()
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2)
+        ctx.fillStyle = `hsla(${p.hue}, 80%, 60%, ${p.a})`
+        ctx.fill()
+
+        const glow = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 4)
+        glow.addColorStop(0, `hsla(${p.hue}, 80%, 60%, ${p.a * 0.3})`)
+        glow.addColorStop(1, `hsla(${p.hue}, 80%, 60%, 0)`)
+        ctx.fillStyle = glow
+        ctx.beginPath()
+        ctx.arc(p.x, p.y, p.r * 4, 0, Math.PI * 2)
+        ctx.fill()
+
+        p.vx += (Math.random() - 0.5) * 0.02
+        p.vy += (Math.random() - 0.5) * 0.02
+        const speed = Math.sqrt(p.vx * p.vx + p.vy * p.vy)
+        if (speed > 1) { p.vx *= 0.95; p.vy *= 0.95 }
+      }
+
+      animId = requestAnimationFrame(draw)
+    }
+    draw()
+
+    return () => {
+      cancelAnimationFrame(animId)
+      window.removeEventListener('resize', resize)
+      window.removeEventListener('mousemove', onMouse)
+      window.removeEventListener('mouseleave', onLeave)
+    }
+  }, [])
+
+  return <canvas ref={canvasRef} aria-hidden="true" className="particles-canvas" />
 }
 
 /* ─── Footer ────────────────────────────────────────────── */
@@ -564,8 +658,8 @@ function Floaters() {
 function Footer() {
   return (
     <footer className="footer">
-      <p>Built with <a href="https://go.dev">Go</a>, <a href="https://github.com/charmbracelet/bubbletea">Bubble Tea</a>, and <a href="https://github.com/charmbracelet/lipgloss">Lipgloss</a>.</p>
-      <p><a href="https://github.com/GAM3RG33K/perfmon-lite">GitHub</a> · <a href="/privacy.html">Privacy</a> · MIT License</p>
+      <p>Copyright &copy;2026 &mdash; <a href="https://harshjoshi.dev">Harshvardhan Joshi</a></p>
+      <p><a href="https://github.com/GAM3RG33K/perfmon-lite">GitHub</a> &middot; <a href="/privacy.html">Privacy</a> &middot; MIT License</p>
     </footer>
   )
 }
@@ -578,10 +672,10 @@ export default function App() {
 
   return (
     <div className="app">
+      <div className="retro-grid" />
+      <div className="holographic-overlay" />
       <div className="parallax-bg" style={{ transform: `translateY(${scrollY * 0.12}px)` }} />
-      <div className="bg-grid" />
-      <div className="bg-glow" style={{ transform: `translate(calc(-50% + ${(mouse.x - 0.5) * 20}px), ${(mouse.y - 0.5) * 20}px)` }} />
-      <Floaters />
+      <Particles />
 
       <Nav />
 
@@ -592,10 +686,15 @@ export default function App() {
       </div>
 
       <HowItWorks />
+      <SectionDivider />
       <Features />
+      <SectionDivider />
       <Install />
+      <SectionDivider />
       <Download />
+      <SectionDivider />
       <QuickStart />
+      <SectionDivider />
       <Usage />
       <Footer />
     </div>
