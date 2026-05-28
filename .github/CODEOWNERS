@@ -18,3 +18,6 @@ Makefile                    @GAM3RG33K
 /web/                       @GAM3RG33K
 web/package.json            @GAM3RG33K
 web/package-lock.json       @GAM3RG33K
+
+# Security documentation
+docs/SECURITY-*.md          @GAM3RG33K

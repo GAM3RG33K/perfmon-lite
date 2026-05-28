@@ -7,8 +7,18 @@ on:
       - 'v*-dev*'
       - 'v*-beta*'
       - 'v*'
+    paths-ignore:
+      - 'docs/**'
+      - '*.md'
+      - 'LICENSE'
+      - '.github/CODEOWNERS'
   pull_request:
     branches: [main]
+    paths-ignore:
+      - 'docs/**'
+      - '*.md'
+      - 'LICENSE'
+      - '.github/CODEOWNERS'
 
 env:
   GO_VERSION: "1.26"
@@ -189,7 +199,7 @@ jobs:
           command -v adb && adb --version || echo "adb not in PATH yet"
 
       - name: ADB Integration Tests (with emulator)
-        uses: reactivecircus/android-emulator-runner@ae2c4d7c48a437c688cfa02c854449e9a99b7950 # v2
+        uses: reactivecircus/android-emulator-runner@e89f39f1abbbd05b1113a29cf4db69e7540cae5a # v2.37.0
         with:
           api-level: ${{ matrix.api-level }}
           target: ${{ matrix.target }}
@@ -208,6 +218,7 @@ jobs:
     if: startsWith(github.ref, 'refs/tags/v')
     needs: [cross-build]
     runs-on: ubuntu-latest
+    environment: production
     permissions:
       contents: write
       id-token: write # for sigstore keyless signing
