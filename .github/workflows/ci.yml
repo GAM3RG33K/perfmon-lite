@@ -199,7 +199,7 @@ jobs:
           command -v adb && adb --version || echo "adb not in PATH yet"
 
       - name: ADB Integration Tests (with emulator)
-        uses: reactivecircus/android-emulator-runner@e89f39f9e54b4b899254f8d76baa8347a961eece # v2.37.0
+        uses: reactivecircus/android-emulator-runner@e89f39f1abbbd05b1113a29cf4db69e7540cae5a # v2.37.0
         with:
           api-level: ${{ matrix.api-level }}
           target: ${{ matrix.target }}
