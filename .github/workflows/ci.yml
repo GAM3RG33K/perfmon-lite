@@ -44,7 +44,9 @@ jobs:
         run: go mod verify
 
       - name: Check for vulnerable Go dependencies
-        run: go vet -vulncheck ./...
+        run: |
+          go install golang.org/x/vuln/cmd/govulncheck@latest
+          govulncheck ./...
 
       # ── Build & Tests ──
       - name: Build
