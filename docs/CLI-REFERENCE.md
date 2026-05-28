@@ -1,7 +1,7 @@
 # perfmon — CLI Reference
 
 > **Command:** `perfmon`
-> **Version:** 0.0.7 (see `VERSION` file)
+> **Version:** 1.0.3 (see `VERSION` file)
 > **Stack:** Go, Bubble Tea, Lipgloss
 
 ---
@@ -37,8 +37,9 @@ A blistering-fast, standalone, terminal-based mobile app profiler that provides 
 | `--interval` | | `int` | `1` (or `$PERFMON_POLL_INTERVAL`) | Polling interval in seconds. Range: 1-60 |
 | `--output` | | `string` | `"./perfmon_export"` (or `$PERFMON_EXPORT_DIR`) | Output path for export file (without extension) |
 | `--buffer` | | `int` | `300` (or `$PERFMON_BUFFER_SIZE`) | Ring buffer capacity (number of data points kept in memory) |
-| `--export` | | `string` | `""` | Export format: `json`, `md`, `html` |
+| `--export` | | `string` | `""` | Export format: `json`, `md`, `html`, `pdf` |
 | `--verbose` | `-V` | | `false` | Enable verbose logging to stderr |
+| `--channel` | | `string` | `"dev"` (or `$PERFMON_DEFAULT_CHANNEL`) | Release channel: `dev`, `beta`, `stable` |
 | `--help` | `-h` | | `false` | Show help message and exit |
 | `--version` | `-v` | | `false` | Show version information and exit |
 
@@ -227,7 +228,7 @@ perfmon-tool devices --platform android --json
 |------|---------|-----------|
 | `0` | Success | Normal exit, `--version`, `--help` |
 | `1` | General error | Invalid flags, runtime failure, no telemetry data |
-| `2` | Device error | *(reserved for future use)* |
+| `2` | Device error | Device not found, no matching process, connection lost |
 | `3` | Tool not configured | ADB not found, xcrun not found, no devices, no processes |
 | `4` | Export failed | Write error, directory creation failure |
 
@@ -241,6 +242,11 @@ perfmon-tool devices --platform android --json
 | `PERFMON_BUFFER_SIZE` | Ring buffer capacity | `300` | ✅ |
 | `PERFMON_POLL_INTERVAL` | Polling interval in seconds | `1` | ✅ |
 | `PERFMON_EXPORT_DIR` | Output path for exports | `./perfmon_export` | ✅ |
+| `PERFMON_REPO_OWNER` | GitHub repo owner (for forks) | `GAM3RG33K` | ✅ |
+| `PERFMON_REPO_NAME` | GitHub repo name (for forks) | `perfmon-lite` | ✅ |
+| `PERFMON_BASE_URL` | Base URL for the project | `https://perfmon.qzz.io` | ✅ |
+| `PERFMON_INSTALL_URL` | Install script URL | `https://get.perfmon.qzz.io` | ✅ |
+| `PERFMON_DEFAULT_CHANNEL` | Default release channel | `dev` | ✅ |
 
 ---
 
@@ -248,14 +254,14 @@ perfmon-tool devices --platform android --json
 
 ```
 perfmon-tool [--mock] [--device <id>] [--id <app>] [--interval <n>]
-            [--buffer <n>] [--output <path>] [--verbose]
-            [--help | -h] [--version | -v]
+            [--buffer <n>] [--export <fmt>] [--output <path>] [--verbose]
+            [--channel <ch>] [--help | -h] [--version | -v]
 
 perfmon-tool devices [--json] [--platform <p>] [--build-info]
 
 perfmon-tool uninstall
 
-perfmon-tool update
+perfmon-tool update [--channel <ch>] [--verbose]
 ```
 
 ---

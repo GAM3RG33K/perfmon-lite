@@ -1,12 +1,26 @@
 # perfmon-lite Public Beta Release Plan
 
-> **Status:** Draft
+> **Status:** In Progress
 > **Created:** 2026-05-21
+> **Last Updated:** 2026-05-28
 > **Target:** v1.0.0 stable release
 
 ---
 
-## Phase 1: Externalize Hardcoded Configs (Foundation)
+## Progress Summary
+
+| Phase | Description | Status |
+|-------|-------------|--------|
+| 1 | Externalize Hardcoded Configs | ✅ Done |
+| 2 | Git History Rewrite | ⏳ Not Started |
+| 3 | Release Channel Infrastructure | 🔄 Partial (--channel flag implemented) |
+| 4 | Anonymous Telemetry | ⏳ Not Started |
+| 5 | Contribution Infrastructure | ✅ Done |
+| 6 | Platform Portability | ⏳ Not Started (optional) |
+
+---
+
+## Phase 1: Externalize Hardcoded Configs (Foundation) ✅ Done
 
 *Everything else depends on this. Cannot have channels, telemetry, or portability without it.*
 
@@ -62,7 +76,7 @@ perfmon --channel stable   # checks only stable releases
 
 ---
 
-## Phase 2: Git History Rewrite (Clean Slate)
+## Phase 2: Git History Rewrite (Clean Slate) ⏳ Not Started
 
 *Must happen before public beta. All prior commits are rewritten.*
 
@@ -90,7 +104,7 @@ v1.0.0         → stable release (after community contribution flow is ready)
 
 ---
 
-## Phase 3: Release Channel Infrastructure
+## Phase 3: Release Channel Infrastructure 🔄 Partial
 
 *Depends on Phase 1 (config externalization)*
 
@@ -127,7 +141,7 @@ on:
 
 ---
 
-## Phase 4: Anonymous Telemetry (Opt-in, Privacy-First)
+## Phase 4: Anonymous Telemetry (Opt-in, Privacy-First) ⏳ Not Started
 
 *Depends on Phase 1 (config for telemetry endpoint)*
 
@@ -169,7 +183,7 @@ on:
 
 ---
 
-## Phase 5: Contribution Infrastructure
+## Phase 5: Contribution Infrastructure ✅ Done
 
 *Required for stable release*
 
@@ -202,7 +216,7 @@ on:
 
 ---
 
-## Phase 6: Platform Portability (Optional)
+## Phase 6: Platform Portability (Optional) ⏳ Not Started
 
 *Can be done post-stable. Low priority.*
 

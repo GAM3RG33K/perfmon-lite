@@ -42,6 +42,9 @@ internal/
  │    ├── chart.go                # Shared btop-style block charts (Catmull-Rom smoothing)
  │    └── chart_test.go           # Chart renderer unit tests
  │
+ ├── config/
+ │    └── config.go               # Centralized config (env vars + ldflags overrides)
+ │
  ├── tui/
  │    ├── model.go                # Core Bubble Tea state machine
  │    ├── views/
@@ -97,10 +100,6 @@ internal/
       │    ├── style.css          # Dark-theme CSS for HTML export (//go:embed)
       │    └── chart.js           # Client-side btop-style chart renderer for HTML export
       └── export_test.go          # 35 tests covering all formats
-
-web/
- └── src/
-      └── tuiChart.js            # JavaScript port of chart renderer for landing-page demo
 ```
 
 ---
@@ -239,7 +238,7 @@ All visual telemetry charts share one renderer:
 ## 9. TUI Layout
 
 ```
-┌─ perfmon-tool v0.0.7 ─────────────────────────────────────────┐
+┌─ perfmon-tool v1.0.3 ─────────────────────────────────────────┐
 │  Target: Pixel 8  │  App: com.example.app [DEBUG]             │
 ├───────────────────────────────────────────────────────────────┤
 │  CPU Utilization  78.2%                                       │

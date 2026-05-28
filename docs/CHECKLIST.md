@@ -19,8 +19,8 @@
 - [x] `go.mod` with bubbletea, lipgloss dependencies
 - [x] `Makefile` with targets: `build`, `run`, `mock`, `test`, `lint`, `clean`
 - [x] `.gitignore` (Go standard)
-- [ ] `.goreleaser.yml` for multi-arch releases
-- [ ] GitHub Actions workflow (`.github/workflows/ci.yml`)
+- [x] `.goreleaser.yml` for multi-arch releases
+- [x] GitHub Actions workflow (`.github/workflows/ci.yml`)
 
 ---
 
@@ -117,10 +117,10 @@
 
 | Phase | Total Tasks | Done | % |
 |-------|-------------|------|---|
-| 0: Scaffolding | 7 | 7 | 100% |
+| 0: Scaffolding | 8 | 8 | 100% |
 | 1: Engine + TUI | 12 | 12 | 100% |
 | 2: Android | 9 | 9 | 100% |
 | 3: iOS | 8 | 8 | 100% |
 | 4: Export | 10 | 10 | 100% |
 | 5: Polish | 11 | 11 | 100% |
-| **Total** | **57** | **57** | **100%** |
+| **Total** | **58** | **58** | **100%** |

@@ -2,8 +2,8 @@
 
 > **Project:** Performance Monitor & Profiler (Mobile App TUI)
 > **Stack:** Go, Bubble Tea, Lipgloss
-> **Version:** 0.0.7
-> **Last Updated:** 2026-05-19
+> **Version:** 1.0.3
+> **Last Updated:** 2026-05-28
 
 ---
 
