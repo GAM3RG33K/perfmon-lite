@@ -21,6 +21,9 @@
       <stop offset="0%" stop-color="#a78bfa" stop-opacity="0.15"/>
       <stop offset="100%" stop-color="#a78bfa" stop-opacity="0.6"/>
     </linearGradient>
+    <clipPath id="terminal-inner">
+      <rect x="81" y="126" width="398" height="318" rx="0"/>
+    </clipPath>
   </defs>
   <rect width="1200" height="630" fill="url(#bg)"/>
   <rect width="1200" height="630" fill="url(#glow)"/>
@@ -42,7 +45,7 @@
   </g>
 
   <!-- Terminal window frame -->
-  <rect x="80" y="80" width="400" height="280" rx="12" fill="#0d0d18" stroke="#1a1a2e" stroke-width="1.5"/>
+  <rect x="80" y="80" width="400" height="368" rx="12" fill="#0d0d18" stroke="#1a1a2e" stroke-width="1.5"/>
   <!-- Terminal dots -->
   <circle cx="108" cy="108" r="6" fill="#ff5f57"/>
   <circle cx="130" cy="108" r="6" fill="#ffbd2e"/>
@@ -50,6 +53,7 @@
   <text x="180" y="114" font-family="'Courier New', monospace" font-size="11" fill="#6a6a88">perfmon-tool — live profiling</text>
 
   <!-- Terminal content -->
+  <g clip-path="url(#terminal-inner)">
   <text x="100" y="148" font-family="'Courier New', monospace" font-size="11" fill="#00ffff">┌─────────────────────────────────────────┐</text>
   <text x="100" y="168" font-family="'Courier New', monospace" font-size="11" fill="#c8c8d8">│ perfmon-tool v1.0.0  [MOCK]</text>
   <text x="100" y="188" font-family="'Courier New', monospace" font-size="11" fill="#c8c8d8">│ Target: Pixel 8  App: com.example</text>
@@ -58,38 +62,46 @@
   <text x="100" y="248" font-family="'Courier New', monospace" font-size="11" fill="#6a6a88">│ ─────────────────────────────────────────</text>
   <text x="100" y="268" font-family="'Courier New', monospace" font-size="11" fill="#00ff88">│ Status: ● CPU: 42.3%  RAM: 1.2 GB</text>
 
-  <!-- CPU chart bars -->
-  <text x="100" y="298" font-family="'Courier New', monospace" font-size="11" fill="#7dd3fc">│ CPU Utilization  42.3%  ██████░░░░</text>
+  <text x="100" y="288" font-family="'Courier New', monospace" font-size="11" fill="#7dd3fc">│ CPU Utilization  42.3%</text>
+  <rect x="112" y="302" width="238" height="52" rx="4" fill="#0a0a14" stroke="#1a1a2e" stroke-width="1"/>
+  <line x1="112" y1="354" x2="350" y2="354" stroke="#1a1a2e" stroke-width="1"/>
   <g fill="url(#cpu)">
-    <rect x="100" y="310" width="14" height="40" rx="2"/>
-    <rect x="120" y="300" width="14" height="50" rx="2"/>
-    <rect x="140" y="320" width="14" height="30" rx="2"/>
-    <rect x="160" y="290" width="14" height="60" rx="2"/>
-    <rect x="180" y="280" width="14" height="70" rx="2"/>
-    <rect x="200" y="310" width="14" height="40" rx="2"/>
-    <rect x="220" y="270" width="14" height="80" rx="2"/>
-    <rect x="240" y="260" width="14" height="90" rx="2"/>
-    <rect x="260" y="280" width="14" height="70" rx="2"/>
-    <rect x="280" y="290" width="14" height="60" rx="2"/>
-    <rect x="300" y="300" width="14" height="50" rx="2"/>
-    <rect x="320" y="310" width="14" height="40" rx="2"/>
+    <rect x="118" y="326" width="10" height="28" rx="1"/>
+    <rect x="134" y="318" width="10" height="36" rx="1"/>
+    <rect x="150" y="332" width="10" height="22" rx="1"/>
+    <rect x="166" y="312" width="10" height="42" rx="1"/>
+    <rect x="182" y="306" width="10" height="48" rx="1"/>
+    <rect x="198" y="326" width="10" height="28" rx="1"/>
+    <rect x="214" y="298" width="10" height="56" rx="1"/>
+    <rect x="230" y="292" width="10" height="62" rx="1"/>
+    <rect x="246" y="308" width="10" height="46" rx="1"/>
+    <rect x="262" y="314" width="10" height="40" rx="1"/>
+    <rect x="278" y="320" width="10" height="34" rx="1"/>
+    <rect x="294" y="326" width="10" height="28" rx="1"/>
+    <rect x="310" y="322" width="10" height="32" rx="1"/>
+    <rect x="326" y="328" width="10" height="26" rx="1"/>
   </g>
-  <text x="100" y="368" font-family="'Courier New', monospace" font-size="11" fill="#6a6a88">│ 60s ago                     now (%)</text>
+  <text x="100" y="372" font-family="'Courier New', monospace" font-size="11" fill="#6a6a88">│ 60s ago                     now (%)</text>
 
-  <text x="100" y="398" font-family="'Courier New', monospace" font-size="11" fill="#c4b5fd">│ Memory  215 MB  ██░░░░░░░░</text>
+  <text x="100" y="392" font-family="'Courier New', monospace" font-size="11" fill="#c4b5fd">│ Memory  215 MB</text>
+  <rect x="112" y="404" width="238" height="36" rx="4" fill="#0a0a14" stroke="#1a1a2e" stroke-width="1"/>
+  <line x1="112" y1="440" x2="350" y2="440" stroke="#1a1a2e" stroke-width="1"/>
   <g fill="url(#mem)">
-    <rect x="100" y="410" width="14" height="25" rx="2"/>
-    <rect x="120" y="400" width="14" height="35" rx="2"/>
-    <rect x="140" y="415" width="14" height="20" rx="2"/>
-    <rect x="160" y="395" width="14" height="40" rx="2"/>
-    <rect x="180" y="405" width="14" height="30" rx="2"/>
-    <rect x="200" y="410" width="14" height="25" rx="2"/>
-    <rect x="220" y="390" width="14" height="45" rx="2"/>
-    <rect x="240" y="400" width="14" height="35" rx="2"/>
-    <rect x="260" y="395" width="14" height="40" rx="2"/>
-    <rect x="280" y="405" width="14" height="30" rx="2"/>
-    <rect x="300" y="410" width="14" height="25" rx="2"/>
-    <rect x="320" y="415" width="14" height="20" rx="2"/>
+    <rect x="118" y="422" width="10" height="18" rx="1"/>
+    <rect x="134" y="416" width="10" height="24" rx="1"/>
+    <rect x="150" y="424" width="10" height="16" rx="1"/>
+    <rect x="166" y="412" width="10" height="28" rx="1"/>
+    <rect x="182" y="418" width="10" height="22" rx="1"/>
+    <rect x="198" y="422" width="10" height="18" rx="1"/>
+    <rect x="214" y="410" width="10" height="30" rx="1"/>
+    <rect x="230" y="416" width="10" height="24" rx="1"/>
+    <rect x="246" y="412" width="10" height="28" rx="1"/>
+    <rect x="262" y="418" width="10" height="22" rx="1"/>
+    <rect x="278" y="422" width="10" height="18" rx="1"/>
+    <rect x="294" y="424" width="10" height="16" rx="1"/>
+    <rect x="310" y="420" width="10" height="20" rx="1"/>
+    <rect x="326" y="422" width="10" height="18" rx="1"/>
+  </g>
   </g>
 
   <!-- Right side: Brand -->
@@ -104,7 +116,7 @@
     <!-- Features -->
     <g transform="translate(0, 220)">
       <rect x="0" y="0" width="180" height="48" rx="8" fill="#111122" stroke="#1a1a2e" stroke-width="1"/>
-      <text x="14" y="30" font-family="'Inter', sans-serif" font-size="13" fill="#00ffff" font-weight="600">5.5MB binary</text>
+      <text x="14" y="30" font-family="'Inter', sans-serif" font-size="13" fill="#00ffff" font-weight="600">Smaller Binary</text>
       <rect x="196" y="0" width="180" height="48" rx="8" fill="#111122" stroke="#1a1a2e" stroke-width="1"/>
       <text x="210" y="30" font-family="'Inter', sans-serif" font-size="13" fill="#00ffff" font-weight="600">Zero deps</text>
     </g>
