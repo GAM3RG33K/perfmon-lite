@@ -12,13 +12,13 @@ func TestDefaults(t *testing.T) {
 	if got := RepoName(); got != "perfmon-lite" {
 		t.Errorf("RepoName() = %q, want perfmon-lite", got)
 	}
-	if got := BaseURL(); got != "https://perfmon.qzz.io" {
+	if got := BaseURL(); got != "https://perfmon.harshjoshi.dev" {
 		t.Errorf("BaseURL() = %q", got)
 	}
-	if got := InstallURL(); got != "https://get.perfmon.qzz.io" {
+	if got := InstallURL(); got != "https://get.perfmon.harshjoshi.dev" {
 		t.Errorf("InstallURL() = %q", got)
 	}
-	if got := SchemaURL(); got != "https://perfmon.qzz.io/schemas/export-v1.json" {
+	if got := SchemaURL(); got != "https://perfmon.harshjoshi.dev/schemas/export-v1.json" {
 		t.Errorf("SchemaURL() = %q", got)
 	}
 	if got := DefaultChannel(); got != "dev" {

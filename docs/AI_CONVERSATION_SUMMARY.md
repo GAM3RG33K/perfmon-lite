@@ -177,8 +177,8 @@
 - Install tab switcher (macOS/Linux + Windows)
 - Copy-to-clipboard button for install commands
 - Manual download table with platform-specific asset names
-- Set up Cloudflare Worker on `perfmon.qzz.io` with redirect routing
-- Moved install scripts to `get.perfmon.qzz.io` subdomain
+- Set up Cloudflare Worker on `perfmon.harshjoshi.dev` with redirect routing
+- Moved install scripts to `get.perfmon.harshjoshi.dev` subdomain
 - Connected domain to Cloudflare nameservers, DNS, and Workers
 - Real device name detection from `navigator.userAgent`
 - Real total RAM from `navigator.deviceMemory`
@@ -259,16 +259,16 @@ perfmon-tool [--device <id>] [--id <app>] [--mock]
 
 | Platform | Asset | Install |
 |----------|-------|---------|
-| macOS (Intel/ARM) | `perfmon-tool-{ver}-darwin-{arch}` | `curl -sfL https://get.perfmon.qzz.io \| bash` |
-| Linux (amd64/arm64) | `perfmon-tool-{ver}-linux-{arch}` | `curl -sfL https://get.perfmon.qzz.io \| bash` |
-| Windows (amd64/arm64) | `perfmon-tool-{ver}-windows-{arch}.exe` | `iwr https://get.perfmon.qzz.io/windows -useb \| iex` |
+| macOS (Intel/ARM) | `perfmon-tool-{ver}-darwin-{arch}` | `curl -sfL https://get.perfmon.harshjoshi.dev \| bash` |
+| Linux (amd64/arm64) | `perfmon-tool-{ver}-linux-{arch}` | `curl -sfL https://get.perfmon.harshjoshi.dev \| bash` |
+| Windows (amd64/arm64) | `perfmon-tool-{ver}-windows-{arch}.exe` | `iwr https://get.perfmon.harshjoshi.dev/windows -useb \| iex` |
 
 ### Hosting
 
 | Domain | Purpose | Provider |
 |--------|---------|----------|
-| `perfmon.qzz.io` | Landing page (React) | GitHub Pages |
-| `get.perfmon.qzz.io` | Script redirects | Cloudflare Worker |
+| `perfmon.harshjoshi.dev` | Landing page (React) | GitHub Pages |
+| `get.perfmon.harshjoshi.dev` | Script redirects | Cloudflare Worker |
 
 ### Token Estimate Notes
 

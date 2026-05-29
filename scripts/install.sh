@@ -4,9 +4,9 @@
 # Supports stable, dev, and beta channels.
 #
 # Usage:
-#   macOS/Linux: curl -sfL https://get.perfmon.qzz.io | bash
-#   Dev channel: curl -sfL https://get.perfmon.qzz.io | PERFMON_CHANNEL=dev bash
-#   Beta:        curl -sfL https://get.perfmon.qzz.io | PERFMON_CHANNEL=beta bash
+#   macOS/Linux: curl -sfL https://get.perfmon.harshjoshi.dev | bash
+#   Dev channel: curl -sfL https://get.perfmon.harshjoshi.dev | PERFMON_CHANNEL=dev bash
+#   Beta:        curl -sfL https://get.perfmon.harshjoshi.dev | PERFMON_CHANNEL=beta bash
 #   or:          ./scripts/install.sh [--prefix /usr/local] [--channel stable|dev|beta]
 
 set -euo pipefail

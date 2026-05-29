@@ -183,7 +183,7 @@ type TelemetryProvider interface {
 
 ```json
 {
-  "$schema": "https://perfmon.qzz.io/schemas/export-v1.json",
+  "$schema": "https://perfmon.harshjoshi.dev/schemas/export-v1.json",
   "metadata": {
     "generated_at": "2026-05-13T16:19:38Z",
     "perfmon_version": "1.0.0",

@@ -6,7 +6,7 @@ perfmon is a TUI tool built with Go and Bubble Tea that replaces heavy IDEs like
 
 ## Quick Start
 
-- [Install perfmon](https://perfmon.qzz.io): One-liner curl/powershell install instructions
+- [Install perfmon](https://perfmon.harshjoshi.dev): One-liner curl/powershell install instructions
 - [GitHub Repository](https://github.com/GAM3RG33K/perfmon-lite): Source code, issues, releases
 - [Usage Guide](https://github.com/GAM3RG33K/perfmon-lite/blob/main/USAGE.md): Complete CLI reference and keybindings
 - [GitHub Releases](https://github.com/GAM3RG33K/perfmon-lite/releases): Binary downloads for all platforms

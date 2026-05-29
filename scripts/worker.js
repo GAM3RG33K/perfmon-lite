@@ -1,7 +1,7 @@
 // perfmon Cloudflare Worker
-// Routes for get.perfmon.qzz.io — script redirects (install, update, uninstall)
+// Routes for get.perfmon.harshjoshi.dev — script redirects (install, update, uninstall)
 // Supports ?channel=dev|beta|stable query parameter for channel selection.
-// Landing page is served via GitHub Pages at perfmon.qzz.io
+// Landing page is served via GitHub Pages at perfmon.harshjoshi.dev
 
 // Default values (can be overridden via Cloudflare Worker env vars)
 const DEFAULT_OWNER = "GAM3RG33K";

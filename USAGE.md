@@ -6,12 +6,12 @@
 
 **macOS / Linux:**
 ```bash
-curl -sfL https://get.perfmon.qzz.io | bash
+curl -sfL https://get.perfmon.harshjoshi.dev | bash
 ```
 
 **Windows (PowerShell):**
 ```powershell
-iwr https://get.perfmon.qzz.io/windows -useb | iex
+iwr https://get.perfmon.harshjoshi.dev/windows -useb | iex
 ```
 
 ### Manual download
@@ -52,10 +52,10 @@ perfmon-tool update
 
 ```bash
 # macOS / Linux
-curl -sfL https://get.perfmon.qzz.io/uninstall | bash
+curl -sfL https://get.perfmon.harshjoshi.dev/uninstall | bash
 
 # Windows
-iwr https://get.perfmon.qzz.io/uninstall/windows -useb | iex
+iwr https://get.perfmon.harshjoshi.dev/uninstall/windows -useb | iex
 
 # Or use the built-in subcommand
 perfmon-tool uninstall

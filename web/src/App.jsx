@@ -400,12 +400,12 @@ function Install() {
   const mouse = useMousePos()
 
   const unixCmd = channel === 'stable'
-    ? 'curl -sfL https://get.perfmon.qzz.io | bash'
-    : `curl -sfL https://get.perfmon.qzz.io | PERFMON_CHANNEL=${channel} bash`
+    ? 'curl -sfL https://get.perfmon.harshjoshi.dev | bash'
+    : `curl -sfL https://get.perfmon.harshjoshi.dev | PERFMON_CHANNEL=${channel} bash`
 
   const winCmd = channel === 'stable'
-    ? 'iwr https://get.perfmon.qzz.io/windows -useb | iex'
-    : `iwr https://get.perfmon.qzz.io/windows -useb | PERFMON_CHANNEL=${channel} iex`
+    ? 'iwr https://get.perfmon.harshjoshi.dev/windows -useb | iex'
+    : `iwr https://get.perfmon.harshjoshi.dev/windows -useb | PERFMON_CHANNEL=${channel} iex`
 
   const displayCmd = platform === 'unix' ? unixCmd : winCmd
 

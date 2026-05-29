@@ -34,8 +34,8 @@ Central config struct with env var + build-time ldflags support.
 |-------|---------|---------|---------|
 | `RepoOwner` | `PERFMON_REPO_OWNER` | `-X ...repoOwner` | `GAM3RG33K` |
 | `RepoName` | `PERFMON_REPO_NAME` | `-X ...repoName` | `perfmon-lite` |
-| `BaseURL` | `PERFMON_BASE_URL` | `-X ...baseURL` | `https://perfmon.qzz.io` |
-| `InstallURL` | `PERFMON_INSTALL_URL` | `-X ...installURL` | `https://get.perfmon.qzz.io` |
+| `BaseURL` | `PERFMON_BASE_URL` | `-X ...baseURL` | `https://perfmon.harshjoshi.dev` |
+| `InstallURL` | `PERFMON_INSTALL_URL` | `-X ...installURL` | `https://get.perfmon.harshjoshi.dev` |
 | `SchemaURL` | `PERFMON_SCHEMA_URL` | `-X ...schemaURL` | `{BaseURL}/schemas/export-v1.json` |
 | `DefaultChannel` | `PERFMON_DEFAULT_CHANNEL` | `-X ...defaultChannel` | `dev` |
 | `TelemetryURL` | `PERFMON_TELEMETRY_URL` | `-X ...telemetryURL` | _(empty = disabled)_ |
@@ -131,7 +131,7 @@ on:
 ```
 
 - The `release` job uses `prerelease: auto` so GoReleaser handles the distinction
-- Install scripts respect channel: `curl -sfL https://get.perfmon.qzz.io?channel=dev`
+- Install scripts respect channel: `curl -sfL https://get.perfmon.harshjoshi.dev?channel=dev`
 
 ### 3.3 Default channel is `dev`
 

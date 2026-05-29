@@ -135,7 +135,7 @@ perfmon-tool
 | `html` | `<output>.html` | Standalone HTML with dark theme CSS and embedded block area charts (matches TUI) |
 | `pdf` | `<output>.pdf` | Native PDF with vector line charts on multiple pages (via `go-pdf/fpdf`) |
 
-**JSON Schema:** The JSON export conforms to `https://perfmon.qzz.io/schemas/export-v1.json`. See `docs/architecture.md` §6 for the full schema specification, including `metadata`, `metrics_summary`, and `telemetry` arrays.
+**JSON Schema:** The JSON export conforms to `https://perfmon.harshjoshi.dev/schemas/export-v1.json`. See `docs/architecture.md` §6 for the full schema specification, including `metadata`, `metrics_summary`, and `telemetry` arrays.
 
 ---
 
@@ -244,8 +244,8 @@ perfmon-tool devices --platform android --json
 | `PERFMON_EXPORT_DIR` | Output path for exports | `./perfmon_export` | ✅ |
 | `PERFMON_REPO_OWNER` | GitHub repo owner (for forks) | `GAM3RG33K` | ✅ |
 | `PERFMON_REPO_NAME` | GitHub repo name (for forks) | `perfmon-lite` | ✅ |
-| `PERFMON_BASE_URL` | Base URL for the project | `https://perfmon.qzz.io` | ✅ |
-| `PERFMON_INSTALL_URL` | Install script URL | `https://get.perfmon.qzz.io` | ✅ |
+| `PERFMON_BASE_URL` | Base URL for the project | `https://perfmon.harshjoshi.dev` | ✅ |
+| `PERFMON_INSTALL_URL` | Install script URL | `https://get.perfmon.harshjoshi.dev` | ✅ |
 | `PERFMON_DEFAULT_CHANNEL` | Default release channel | `dev` | ✅ |
 
 ---

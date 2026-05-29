@@ -17,9 +17,9 @@ var (
 var (
 	_defaultRepoOwner   = "GAM3RG33K"
 	_defaultRepoName    = "perfmon-lite"
-	_defaultBaseURL     = "https://perfmon.qzz.io"
-	_defaultInstallURL  = "https://get.perfmon.qzz.io"
-	_defaultSchemaURL   = "https://perfmon.qzz.io/schemas/export-v1.json"
+	_defaultBaseURL     = "https://perfmon.harshjoshi.dev"
+	_defaultInstallURL  = "https://get.perfmon.harshjoshi.dev"
+	_defaultSchemaURL   = "https://perfmon.harshjoshi.dev/schemas/export-v1.json"
 	_defaultDefaultChan = "dev"
 )
 

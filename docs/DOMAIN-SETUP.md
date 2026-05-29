@@ -1,8 +1,8 @@
-# perfmon.qzz.io — Domain & Cloudflare Setup Guide
+# perfmon.harshjoshi.dev — Domain & Cloudflare Setup Guide
 
 ## Prerequisites
 
-- Access to wherever `perfmon.qzz.io` is registered (Namecheap, GoDaddy, Porkbun, etc.)
+- Access to wherever `perfmon.harshjoshi.dev` is registered (Namecheap, GoDaddy, Porkbun, etc.)
 - A Cloudflare account (free tier is fine) — sign up at https://dash.cloudflare.com/sign-up
 
 ---
@@ -11,7 +11,7 @@
 
 1. Log in to https://dash.cloudflare.com
 2. Click **Add a domain**
-3. Enter `perfmon.qzz.io` and click **Continue**
+3. Enter `perfmon.harshjoshi.dev` and click **Continue**
 4. Select the **Free** plan and click **Continue**
 5. Cloudflare will scan existing DNS records — click **Continue**
 
@@ -22,7 +22,7 @@
 If you don't know where the domain is registered, check:
 
 ```bash
-whois perfmon.qzz.io | grep -i registrar
+whois perfmon.harshjoshi.dev | grep -i registrar
 ```
 
 Typical registrars and where to change nameservers:
@@ -73,10 +73,10 @@ Once the domain shows **Active** in Cloudflare:
 
 ## Step 5: Deploy the Cloudflare Worker
 
-The Worker will redirect `https://perfmon.qzz.io` to the raw install script, so users can run:
+The Worker will redirect `https://perfmon.harshjoshi.dev` to the raw install script, so users can run:
 
 ```bash
-curl -sfL https://perfmon.qzz.io | bash
+curl -sfL https://perfmon.harshjoshi.dev | bash
 ```
 
 ### 5a — Create the Worker
@@ -137,7 +137,7 @@ You should see the first lines of `install.sh`.
 
 1. In the Worker page, go to **Triggers** → **Custom Domains**
 2. Click **Add Custom Domain**
-3. Enter `perfmon.qzz.io`
+3. Enter `perfmon.harshjoshi.dev`
 4. Click **Add domain**
 
 Cloudflare automatically provisions an SSL certificate and routes requests through the Worker.
@@ -150,13 +150,13 @@ Cloudflare automatically provisions an SSL certificate and routes requests throu
 
 ```bash
 # Should download and show the install script
-curl -sfL https://perfmon.qzz.io | head -5
+curl -sfL https://perfmon.harshjoshi.dev | head -5
 
 # Should show the update script
-curl -sfL https://perfmon.qzz.io/update | head -5
+curl -sfL https://perfmon.harshjoshi.dev/update | head -5
 
 # Final one-liner for users:
-curl -sfL https://perfmon.qzz.io | bash
+curl -sfL https://perfmon.harshjoshi.dev | bash
 ```
 
 ---
@@ -166,7 +166,7 @@ curl -sfL https://perfmon.qzz.io | bash
 Once verified, the install command in the README becomes:
 
 ```bash
-curl -sfL https://perfmon.qzz.io | bash
+curl -sfL https://perfmon.harshjoshi.dev | bash
 ```
 
 ---
@@ -175,7 +175,7 @@ curl -sfL https://perfmon.qzz.io | bash
 
 | Symptom | Likely Cause | Fix |
 |---------|-------------|-----|
-| `curl: (6) Could not resolve host` | DNS not propagated yet | Wait up to 60 min, check `dig perfmon.qzz.io` |
+| `curl: (6) Could not resolve host` | DNS not propagated yet | Wait up to 60 min, check `dig perfmon.harshjoshi.dev` |
 | `curl: (35) SSL connect error` | SSL cert still provisioning | Wait 1–5 min for Cloudflare to issue cert |
 | Worker returns 404 | Wrong path or Worker not deployed | Check Worker code; check Triggers → Custom Domains |
 | `Not Found` on root | Worker not connected to domain | Go to Worker → Triggers and add custom domain |

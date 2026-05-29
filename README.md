@@ -75,12 +75,12 @@ perfmon-tool --mock --export html --output ./report
 
 **macOS / Linux:**
 ```bash
-curl -sfL https://get.perfmon.qzz.io | bash
+curl -sfL https://get.perfmon.harshjoshi.dev | bash
 ```
 
 **Windows (PowerShell):**
 ```powershell
-iwr https://get.perfmon.qzz.io/windows -useb | iex
+iwr https://get.perfmon.harshjoshi.dev/windows -useb | iex
 ```
 
 Installs as `perfmon-tool` on all platforms.
@@ -92,7 +92,7 @@ Installs as `perfmon-tool` on all platforms.
 perfmon-tool update
 
 # Or via curl
-curl -sfL https://get.perfmon.qzz.io/update | bash
+curl -sfL https://get.perfmon.harshjoshi.dev/update | bash
 ```
 
 ### One-liner uninstall
@@ -100,7 +100,7 @@ curl -sfL https://get.perfmon.qzz.io/update | bash
 ```bash
 perfmon-tool uninstall
 # Or via curl
-curl -sfL https://get.perfmon.qzz.io/uninstall | bash
+curl -sfL https://get.perfmon.harshjoshi.dev/uninstall | bash
 ```
 
 ### Manual download

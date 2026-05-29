@@ -5,8 +5,8 @@
 # Supports stable, dev, and beta channels (auto-detected from current version).
 #
 # Usage: ./scripts/update.sh [--channel stable|dev|beta]
-#   or:  curl -sfL https://get.perfmon.qzz.io/update | PERFMON_CHANNEL=dev bash
-#   or:  curl -sfL https://get.perfmon.qzz.io/update | bash
+#   or:  curl -sfL https://get.perfmon.harshjoshi.dev/update | PERFMON_CHANNEL=dev bash
+#   or:  curl -sfL https://get.perfmon.harshjoshi.dev/update | bash
 
 set -euo pipefail
 

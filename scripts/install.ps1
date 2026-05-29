@@ -2,8 +2,8 @@
 # Downloads a release binary for Windows and installs it.
 # Supports stable, dev, and beta channels.
 #
-# Usage: iwr https://get.perfmon.qzz.io/windows -useb | iex
-#   Dev:  iwr https://get.perfmon.qzz.io/windows -useb | PERFMON_CHANNEL=dev iex
+# Usage: iwr https://get.perfmon.harshjoshi.dev/windows -useb | iex
+#   Dev:  iwr https://get.perfmon.harshjoshi.dev/windows -useb | PERFMON_CHANNEL=dev iex
 #   or:   .\scripts\install.ps1 -Channel dev
 
 param(

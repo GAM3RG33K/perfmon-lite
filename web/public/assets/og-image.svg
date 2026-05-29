@@ -131,6 +131,6 @@
   <!-- Bottom bar -->
   <rect x="0" y="580" width="1200" height="50" fill="#0d0d18" opacity="0.8"/>
   <line x1="0" y1="580" x2="1200" y2="580" stroke="url(#line)" stroke-width="1"/>
-  <text x="80" y="610" font-family="'Inter', sans-serif" font-size="13" fill="#6a6a88">perfmon.qzz.io</text>
+  <text x="80" y="610" font-family="'Inter', sans-serif" font-size="13" fill="#6a6a88">perfmon.harshjoshi.dev</text>
   <text x="1070" y="610" font-family="'Inter', sans-serif" font-size="13" fill="#6a6a88">MIT License</text>
 </svg>

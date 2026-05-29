@@ -283,7 +283,7 @@ jobs:
           echo "VITE_APP_COMMIT=$(git rev-parse --short HEAD 2>/dev/null || echo 'dev')" >> $GITHUB_ENV
 
       - name: Generate CNAME
-        run: echo "perfmon.qzz.io" > public/CNAME
+        run: echo "perfmon.harshjoshi.dev" > public/CNAME
 
       - uses: actions/setup-node@ad1b57eb8159e2fd3cc753317dd4a4016287218f # v4
         with:
