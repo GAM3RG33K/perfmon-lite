@@ -285,7 +285,7 @@ jobs:
       - name: Generate CNAME
         run: echo "perfmon.qzz.io" > public/CNAME
 
-      - uses: actions/setup-node@ad1b57eb8159e2fd3cc753317dd4a4016287218f # v4
+      - uses: actions/setup-node@ae0d4ed08881f17d1511386f5be3e62356acd4a6 # v4
         with:
           node-version: 22
           cache: npm
